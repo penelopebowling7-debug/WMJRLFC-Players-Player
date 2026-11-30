@@ -889,7 +889,8 @@
                 render(); window.scrollTo(0, 0);
               } }, left.length === 1 ? `Vote for ${left[0].name}` : 'Vote for my next round')
             : null,
-          el('button', { class: 'btn big block ' + (left.length ? 'ghost' : ''), onclick: backToNames }, '\u{1F91D} Pass to the next player')
+          el('button', { class: 'btn big block ' + (left.length ? 'ghost' : 'dark'), onclick: backToNames }, left.length ? "I'm done for now" : '✅ Done'),
+          el('button', { class: 'link', style: 'align-self:center', onclick: backToNames }, 'Another child in this team voting too?')
         ))
       );
     }
