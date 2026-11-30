@@ -1,0 +1,2809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WMJRLFC Player's Player Voting</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-deep: #121212;
+      --panel: #171717;
+      --panel-2: #222222;
+      --line: rgba(255, 122, 0, 0.22);
+      --text: #f8f7f1;
+      --muted: #d9d9d9;
+      --brand: #ff7a00;
+      --brand-dark: #db6600;
+      --accent: #ff9b36;
+      --accent-dark: #ea871f;
+      --danger: #ff7a7a;
+      --danger-soft: rgba(255, 122, 122, 0.16);
+      --info: #7ed0ff;
+      --success: #8be0a6;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.32);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(255, 122, 0, 0.18), transparent 28%),
+        radial-gradient(circle at top left, rgba(255, 122, 0, 0.08), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+      min-height: 100vh;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .shell {
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 122, 0, 0.08), rgba(255, 255, 255, 0.02)), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      box-shadow: var(--shadow);
+      padding: 30px;
+      margin-bottom: 24px;
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .logo-frame {
+      width: 136px;
+      height: 136px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 122, 0, 0.22);
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+
+    .logo-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--brand), #ffbe7f);
+      color: #0d1d17;
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: 0.08em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin: 12px 0 0;
+      line-height: 1.65;
+      max-width: 760px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 122, 0, 0.24);
+      background: rgba(255, 122, 0, 0.12);
+      color: #ffe2c5;
+      font-size: 0.92rem;
+    }
+
+    .status-banner,
+    .notice,
+    .mini-banner {
+      border-radius: 14px;
+      border: 1px solid transparent;
+      padding: 14px 16px;
+      margin: 16px 0;
+      line-height: 1.55;
+    }
+
+    .status-banner.info,
+    .mini-banner.info {
+      background: rgba(126, 208, 255, 0.12);
+      border-color: rgba(126, 208, 255, 0.28);
+      color: #d6efff;
+    }
+
+    .status-banner.success,
+    .mini-banner.success {
+      background: rgba(139, 224, 166, 0.12);
+      border-color: rgba(139, 224, 166, 0.3);
+      color: #d8ffe4;
+    }
+
+    .status-banner.error,
+    .mini-banner.error {
+      background: rgba(255, 122, 122, 0.12);
+      border-color: rgba(255, 122, 122, 0.28);
+      color: #ffe0e0;
+    }
+
+    .notice {
+      background: rgba(244, 180, 0, 0.11);
+      border-color: rgba(244, 180, 0, 0.24);
+      color: #fff1c7;
+    }
+
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .landing-grid {
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      margin-bottom: 24px;
+    }
+
+    .landing-intro {
+      grid-column: 1 / -1;
+    }
+
+    .landing-actions {
+      grid-column: 1 / -1;
+    }
+
+    .landing-action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .landing-action-row button {
+      flex: 1 1 0;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .two-col,
+    .three-col,
+    .stats-grid,
+    .players-grid,
+    .summary-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .two-col {
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .three-col {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+
+    .players-grid {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .panel,
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0)), var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 24px;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .panel h2,
+    .panel h3,
+    .card h2,
+    .card h3,
+    .card h4 {
+      margin-top: 0;
+    }
+
+    .helper-text,
+    .card p,
+    .panel p,
+    .tiny {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tiny {
+      font-size: 0.87rem;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button,
+    .button-like {
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-weight: 700;
+      font-size: 0.97rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:hover,
+    .button-like:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #112219;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #07160f;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #ffdede;
+      border: 1px solid rgba(255, 122, 122, 0.32);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(2, 10, 8, 0.44);
+      color: var(--text);
+      padding: 13px 14px;
+      font-size: 0.97rem;
+    }
+
+    .input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(244, 180, 0, 0.24);
+      border-color: var(--brand);
+    }
+
+    .tabs,
+    .steps,
+    .tag-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      margin-bottom: 18px;
+    }
+
+    .steps {
+      margin-bottom: 18px;
+    }
+
+    .step,
+    .tag {
+      border-radius: 999px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .step.active,
+    .tab-btn.active {
+      background: var(--brand);
+      color: #102116;
+      border-color: var(--brand);
+    }
+
+    .tab-btn {
+      min-width: 110px;
+    }
+
+    .coach-tabs {
+      margin-top: 4px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+
+    .player-card,
+    .list-item {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .player-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .player-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), #ffe08b);
+      color: #152418;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .player-meta strong {
+      display: block;
+    }
+
+    .player-meta span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .vote-choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .vote-choice {
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .vote-choice.selected {
+      background: rgba(244, 180, 0, 0.16);
+      border-color: var(--brand);
+      color: #fff0c4;
+    }
+
+    .player-choice-button {
+      width: 100%;
+      min-height: 52px;
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 16px;
+      color: var(--text);
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.25;
+      white-space: normal;
+    }
+
+    .player-choice-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .player-choice-button.selected {
+      background: rgba(244, 180, 0, 0.16);
+      border-color: var(--brand);
+      color: #fff0c4;
+    }
+
+    .summary-list,
+    .simple-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-item,
+    .simple-list li {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 18px 0;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      vertical-align: top;
+    }
+
+    th {
+      color: #102116;
+      background: var(--brand);
+    }
+
+    .leader {
+      color: #c7ffd7;
+      font-weight: 800;
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .sync-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(56, 182, 115, 0.12);
+      border: 1px solid rgba(56, 182, 115, 0.3);
+      color: #d8ffea;
+      font-size: 0.92rem;
+      margin-top: 16px;
+    }
+
+    .muted-box {
+      background: rgba(0, 0, 0, 0.14);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .dialog-box {
+      width: min(100%, 440px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .dialog-box p {
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 760px) {
+      .hero,
+      .panel,
+      .card {
+        padding: 18px;
+      }
+
+      .hero-top {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+
+      .logo-frame {
+        width: 168px;
+        height: 168px;
+        margin: 0 auto 10px;
+      }
+
+      .vote-choices {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        min-width: 560px;
+      }
+
+      .coach-tabs {
+        position: sticky;
+        top: 8px;
+        z-index: 6;
+        background: rgba(8, 11, 17, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+        margin-bottom: 14px;
+      }
+
+      .coach-tabs .tab-btn {
+        flex: 1 1 calc(50% - 8px);
+        min-width: 0;
+      }
+
+      .landing-action-row {
+        display: flex;
+        flex-wrap: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="app">
+      <section class="hero">
+        <div class="hero-top">
+          <div class="logo-frame">
+            <img id="clubLogo" src="../WMJRLFC-logo.jpg" alt="WMJRLFC club logo" onerror="this.classList.add('hidden');document.getElementById('logoFallback').classList.remove('hidden');">
+            <div id="logoFallback" class="logo-fallback hidden">WM</div>
+          </div>
+          <div>
+            <h1>WMJRLFC Player's Player Voting</h1>
+          </div>
+        </div>
+      </section>
+
+      <section id="globalBanner" class="status-banner info hidden"></section>
+
+      <section id="landingSection" class="grid landing-grid hidden">
+        <article class="card landing-actions">
+          <div class="landing-action-row">
+            <button class="btn-primary" onclick="openParentFlow()">Vote</button>
+            <button class="btn-accent" onclick="openCoachPortal()">Coach</button>
+            <button class="btn-secondary" onclick="openAdminPortal()">Admin</button>
+          </div>
+        </article>
+
+        <article class="card landing-intro">
+          <h3>About Players' Player Voting</h3>
+          <div class="notice">
+            Each game, players select one teammate who they believe showed great sportsmanship, team-first behaviour, and their best effort. This app helps parents support their children to submit one vote each round. By using this app, you agree to the storage of player names for club reward and recognition purposes.
+          </div>
+        </article>
+      </section>
+
+      <section id="parentSection" class="panel hidden">
+        <div class="button-row" style="justify-content: space-between; align-items: center;">
+          <h2 style="margin-bottom: 0;">Player Voting</h2>
+          <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+        </div>
+
+        <div id="parentBanner" class="mini-banner info hidden"></div>
+
+        <div id="parentStageTeam">
+          <div class="card">
+            <h3>Choose your team</h3>
+            <p class="helper-text">Select your team and round, then continue to vote.</p>
+            <label for="parentTeamSelect">Team</label>
+            <select id="parentTeamSelect" onchange="refreshParentRoundSelect()"></select>
+            <label for="parentRoundSelect" style="margin-top:12px;">Round</label>
+            <select id="parentRoundSelect" onchange="parentFlow.roundId=this.value"></select>
+            <p class="helper-text" style="margin-top:12px;">
+              1. Choose one player only.<br>
+              2. Each player can vote once per round.<br>
+              3. Players must identify themselves before voting.<br>
+              4. Players cannot vote for themselves.
+            </p>
+            <div class="button-row">
+              <button class="btn-primary" onclick="startVoting()">Continue to Voting</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="parentStageVoter" class="hidden">
+          <div class="card">
+            <h3>Who is voting?</h3>
+            <p class="helper-text">Select the player who is submitting this vote. Each player can vote only once in the round.</p>
+            <div class="players-grid" id="voterPlayerGrid"></div>
+            <div class="button-row">
+              <button class="btn-secondary" onclick="backToTeamSelection()">Back</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="parentStageVote" class="hidden">
+          <div class="card">
+            <h3 id="voteHeading">Cast your vote</h3>
+            <p class="helper-text">Choose the player who best showed effort, teamwork, attitude, and sportsmanship in this round. You cannot vote for yourself.</p>
+            <label for="voteRoundSelect">Voting round</label>
+            <select id="voteRoundSelect" onchange="handleVoteRoundChange()"></select>
+            <div class="tag-row">
+              <div class="tag" id="voteVoterTag"></div>
+              <div class="tag" id="voteTeamTag"></div>
+              <div class="tag" id="voteRoundTag"></div>
+            </div>
+            <div class="players-grid" id="playerVoteGrid"></div>
+            <div class="button-row">
+              <button class="btn-secondary" onclick="backToVoterSelection()">Back</button>
+              <button class="btn-primary" id="submitVoteButton" onclick="submitVotes()">Submit Vote</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="parentStageReview" class="hidden"></div>
+
+        <div id="parentStageDone" class="hidden">
+          <div class="card">
+            <h3>Thanks — your vote has been recorded.</h3>
+            <p class="helper-text">The team tally has been updated in Firestore. Coaches and admins will see the updated data when they refresh their dashboard.</p>
+            <div class="button-row">
+              <button class="btn-primary" onclick="resetParentFlow()">Vote for Another Team</button>
+              <button class="btn-secondary" onclick="goHome()">Finish</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="coachSection" class="panel hidden">
+        <div class="button-row" style="justify-content: space-between; align-items: center;">
+          <h2 style="margin-bottom: 0;">Coach Portal</h2>
+          <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+        </div>
+
+        <div id="coachLoginCard" class="card">
+          <h3>Coach login</h3>
+          <p class="helper-text">Coaches can log into an existing team or create a new team below.</p>
+          <div class="two-col">
+            <div>
+              <label for="coachTeamSelect">My Team</label>
+              <select id="coachTeamSelect"></select>
+            </div>
+            <div>
+              <label for="coachPinInput">Coach PIN</label>
+              <input id="coachPinInput" class="input" type="password" placeholder="Enter your coach PIN">
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="btn-accent" onclick="coachLogin()">Login</button>
+          </div>
+          <div id="coachLoginBanner" class="mini-banner error hidden"></div>
+        </div>
+
+        <div id="coachCreateCard" class="card">
+          <h3>Create a new team</h3>
+          <p class="helper-text">This lets a coach set up their own team, add a PIN, and get started immediately.</p>
+          <div class="three-col">
+            <div>
+              <label for="newCoachName">Coach Name</label>
+              <input id="newCoachName" class="input" type="text" placeholder="e.g. Sam Carter">
+            </div>
+            <div>
+              <label for="newTeamName">Team Name</label>
+              <input id="newTeamName" class="input" type="text" placeholder="e.g. Under 10 Orange">
+            </div>
+            <div>
+              <label for="newCoachPin">Set Coach PIN</label>
+              <input id="newCoachPin" class="input" type="password" placeholder="4+ digits">
+            </div>
+          </div>
+          <div class="button-row">
+            <button class="btn-primary" onclick="createCoachTeam()">Create Team</button>
+          </div>
+        </div>
+
+        <div id="coachDashboard" class="hidden">
+          <div class="tabs coach-tabs">
+            <button class="tab-btn btn-secondary active" data-coach-tab="coachOverview" onclick="showCoachTab('coachOverview', this)">Overview</button>
+            <button class="tab-btn btn-secondary" data-coach-tab="coachPlayers" onclick="showCoachTab('coachPlayers', this)">Players</button>
+            <button class="tab-btn btn-secondary" data-coach-tab="coachRound" onclick="showCoachTab('coachRound', this)">Round</button>
+            <button class="tab-btn btn-secondary" data-coach-tab="coachResults" onclick="showCoachTab('coachResults', this)">Results</button>
+          </div>
+
+          <div id="coachOverview" class="coach-tab">
+            <div class="stats-grid" id="coachStats"></div>
+            <div class="summary-grid" style="margin-top: 18px;">
+              <div class="card">
+                <h3>Team details</h3>
+                <div id="coachTeamDetails"></div>
+              </div>
+              <div class="card">
+                <h3>Coach sharing info</h3>
+                <div id="coachSharingInfo"></div>
+                <div class="button-row">
+                  <button class="btn-secondary" onclick="logoutCoach()">Log Out</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="coachPlayers" class="coach-tab hidden">
+            <div class="card">
+              <h3>Manage players</h3>
+              <p class="helper-text">Add, edit, remove, and maintain the team roster that appears to parents during voting.</p>
+              <div class="two-col">
+                <div>
+                  <label for="playerNameInput">Player Name</label>
+                  <input id="playerNameInput" class="input" type="text" placeholder="e.g. Ava Thompson">
+                </div>
+                <div>
+                  <label for="playerNumberInput">Jersey / Identifier</label>
+                  <input id="playerNumberInput" class="input" type="text" placeholder="e.g. 12">
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="btn-primary" onclick="addPlayer()">Add Player</button>
+              </div>
+              <div class="divider"></div>
+              <div id="coachPlayerList"></div>
+            </div>
+          </div>
+
+          <div id="coachRound" class="coach-tab hidden">
+            <div class="card">
+              <h3>Manage current round</h3>
+              <div class="three-col">
+                <div>
+                  <label for="coachRoundSelect">Select Round</label>
+                  <select id="coachRoundSelect" onchange="onCoachRoundSelectionChanged()"></select>
+                </div>
+                <div>
+                  <label for="roundNameInput">Round Name</label>
+                  <input id="roundNameInput" class="input" type="text" placeholder="Round name" readonly>
+                </div>
+                <div>
+                  <label for="roundCloseNote">Opposition Team</label>
+                  <input id="roundCloseNote" class="input" type="text" placeholder="e.g. Tigers">
+                </div>
+                <div>
+                  <label for="roundVenueInput">Home / Away</label>
+                  <input id="roundVenueInput" class="input" type="text" placeholder="Home or Away">
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="btn-primary" onclick="saveRoundSettings()">Save Round Settings</button>
+              </div>
+              <div class="divider"></div>
+              <h4>Add a new named round</h4>
+              <div class="two-col">
+                <div>
+                  <label for="coachNewRoundName">Round Name</label>
+                  <input id="coachNewRoundName" class="input" type="text" placeholder="e.g. Grand Final or Gala Day">
+                </div>
+                <div class="button-row" style="align-items:flex-end;">
+                  <button class="btn-primary" onclick="coachAddRound()">Add Round</button>
+                </div>
+              </div>
+              <div class="notice">If you change the round name, round-only tallies reset to 0 for that team so the next round starts clean.</div>
+            </div>
+          </div>
+
+          <div id="coachResults" class="coach-tab hidden">
+            <div class="card">
+              <h3>Team tallies</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Season Votes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coachResultsBody"></tbody>
+                </table>
+              </div>
+              <div class="divider"></div>
+              <h4>Players not yet voted</h4>
+              <div class="two-col">
+                <div>
+                  <label for="coachNonVoterRoundSelect">Select Round</label>
+                  <select id="coachNonVoterRoundSelect" onchange="onCoachNonVoterRoundChanged()"></select>
+                </div>
+              </div>
+              <div id="coachNonVoterList" class="notice" style="margin-top:12px;">Select a round to view remaining voters.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="adminSection" class="panel hidden">
+        <div class="button-row" style="justify-content: space-between; align-items: center;">
+          <h2 style="margin-bottom: 0;">Club Admin</h2>
+          <button class="btn-secondary" onclick="goHome()">Back to Home</button>
+        </div>
+
+        <div id="adminLoginCard" class="card">
+          <h3>Admin login</h3>
+          <p class="helper-text">Enter the club admin PIN to access the club-wide dashboard.</p>
+          <div>
+            <label for="adminPinInput">Admin PIN</label>
+            <input id="adminPinInput" class="input" type="password" placeholder="Enter club admin PIN">
+          </div>
+          <div class="button-row">
+            <button class="btn-primary" onclick="adminLogin()">Login</button>
+          </div>
+          <div id="adminLoginBanner" class="mini-banner error hidden"></div>
+        </div>
+
+        <div id="adminDashboard" class="hidden">
+          <div class="stats-grid" id="adminStats"></div>
+
+          <div class="two-col" style="margin-top: 18px;">
+            <div class="card">
+              <h3>Create team for a coach</h3>
+              <p class="helper-text">Admins can still create teams for onboarding, even though coaches can self-serve in their own portal.</p>
+              <div class="three-col">
+                <div>
+                  <label for="adminCoachName">Coach Name</label>
+                  <input id="adminCoachName" class="input" type="text" placeholder="Coach name">
+                </div>
+                <div>
+                  <label for="adminTeamName">Team Name</label>
+                  <input id="adminTeamName" class="input" type="text" placeholder="Team name">
+                </div>
+                <div>
+                  <label for="adminCoachPin">Coach PIN</label>
+                  <input id="adminCoachPin" class="input" type="password" placeholder="Set initial PIN">
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="btn-primary" onclick="adminCreateTeam()">Create Team</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Export live data</h3>
+              <p class="helper-text">Copy the current Firestore-backed data into CSV or JSON for reports and backups.</p>
+              <div class="button-row">
+                <button class="btn-primary" onclick="copyCsvExport()">Copy CSV Summary</button>
+                <button class="btn-secondary" onclick="copyJsonExport()">Copy JSON Backup</button>
+              </div>
+              <textarea id="exportOutput" rows="11" placeholder="Export output appears here"></textarea>
+            </div>
+
+            <div class="card">
+              <h3>Club-wide rounds</h3>
+              <p class="helper-text">Rounds are available for voting across the app. Use team management below to rename or add rounds.</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 18px;">
+            <h3>Manage existing team</h3>
+            <p class="helper-text">Club admin can edit team name, coach name, coach PIN, round details, and reset round or season tallies.</p>
+            <div class="three-col">
+              <div>
+                <label for="adminManageTeamSelect">Select Team</label>
+                <select id="adminManageTeamSelect" onchange="renderAdminTeamManager()"></select>
+              </div>
+              <div>
+                <label for="adminEditTeamName">Team Name</label>
+                <input id="adminEditTeamName" class="input" type="text" placeholder="Team name">
+              </div>
+              <div>
+                <label for="adminEditCoachName">Coach Name</label>
+                <input id="adminEditCoachName" class="input" type="text" placeholder="Coach name">
+              </div>
+              <div>
+                <label for="adminEditCoachPin">Coach PIN</label>
+                <input id="adminEditCoachPin" class="input" type="text" placeholder="Reset coach PIN">
+              </div>
+              <div>
+                <label for="adminEditRoundName">Round Name</label>
+                <input id="adminEditRoundName" class="input" type="text" placeholder="Current round">
+              </div>
+            </div>
+            <div style="margin-top: 16px;">
+              <label for="adminEditRoundSelect">Select Round to Edit</label>
+              <select id="adminEditRoundSelect" onchange="adminOnRoundSelectionChanged()"></select>
+            </div>
+            <div style="margin-top: 16px;">
+              <label for="adminEditRoundNote">Opposition Team</label>
+              <input id="adminEditRoundNote" class="input" type="text" placeholder="e.g. Tigers">
+            </div>
+            <div style="margin-top: 16px;">
+              <label for="adminEditRoundVenue">Home / Away</label>
+              <input id="adminEditRoundVenue" class="input" type="text" placeholder="Home or Away">
+            </div>
+            <div class="button-row">
+              <button class="btn-primary" onclick="adminSaveTeamDetails()">Save Team Details</button>
+              <button class="btn-danger" onclick="adminDeleteRound()">Delete Selected Round</button>
+              <button class="btn-secondary" onclick="adminResetRound()">Reset Round</button>
+              <button class="btn-danger" onclick="adminResetSeason()">Reset Season</button>
+              <button class="btn-danger" onclick="adminDeleteTeam()">Delete Team</button>
+            </div>
+            <div class="divider"></div>
+            <h4>Add a new named round</h4>
+            <div class="two-col">
+              <div>
+                <label for="adminNewRoundName">Round Name</label>
+                <input id="adminNewRoundName" class="input" type="text" placeholder="e.g. Grand Final or Gala Day">
+              </div>
+              <div class="button-row" style="align-items:flex-end;">
+                <button class="btn-primary" onclick="adminAddRound()">Add Round</button>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <h4>Edit players</h4>
+            <div id="adminManagePlayerList"></div>
+          </div>
+
+          <div class="card" style="margin-top: 18px;">
+            <h3>Club-wide team overview</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Team</th>
+                    <th>Coach</th>
+                    <th>Current Round</th>
+                    <th>Players</th>
+                    <th>Votes Cast</th>
+                    <th>Leader</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+              </table>
+            </div>
+            <div class="button-row">
+              <button class="btn-secondary" onclick="refreshFromCloud(true)">Refresh From Firestore</button>
+              <button class="btn-secondary" onclick="logoutAdmin()">Log Out</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <div id="dialogOverlay" class="dialog-overlay hidden">
+    <div class="dialog-box">
+      <h3 id="dialogTitle">Confirm</h3>
+      <p id="dialogMessage"></p>
+      <div class="button-row" style="justify-content:center;">
+        <button id="dialogCancel" class="btn-secondary" onclick="closeDialog()">Cancel</button>
+        <button id="dialogConfirm" class="btn-primary" onclick="handleDialogConfirm()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzZZr_8JYLcxSmcFKxNT3vlzlKj2Jkt8U",
+      authDomain: "wmjrlfc-players-player.firebaseapp.com",
+      projectId: "wmjrlfc-players-player",
+      storageBucket: "wmjrlfc-players-player.firebasestorage.app",
+      messagingSenderId: "458850703708",
+      appId: "1:458850703708:web:0ba09f75db4f8ed8d70999",
+      measurementId: "G-XQNWVH76KV"
+    };
+
+    const ADMIN_PIN = '1379';
+    const BROWSER_ID_KEY = 'wmjrlfc-browser-id';
+    const TEAM_COLLECTION = 'teams';
+    const ACTIVITY_COLLECTION = 'activity';
+    const VOTE_TOKEN_COLLECTION = 'vote_tokens';
+    const STANDARD_ROUND_COUNT = 18;
+
+    let app = null;
+    let db = null;
+    let state = {
+      teams: [],
+      activityLog: []
+    };
+    let parentFlow = {
+      teamId: '',
+      roundId: '',
+      voterPlayerId: null,
+      selectedPlayerId: null
+    };
+    let parentReviewSnapshot = null;
+    let pendingVoteSubmission = null;
+    let coachSessionTeamId = null;
+    let adminLoggedIn = false;
+    let browserId = getBrowserId();
+    let cloudReady = false;
+    let dialogConfirmHandler = null;
+    let pendingVoterPlayerId = null;
+    let teamsUnsubscribe = null;
+    let activityUnsubscribe = null;
+
+    function generateId(prefix) {
+      return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function getBrowserId() {
+      let id = localStorage.getItem(BROWSER_ID_KEY);
+      if (!id) {
+        id = generateId('browser');
+        localStorage.setItem(BROWSER_ID_KEY, id);
+      }
+      return id;
+    }
+
+    function slugify(value) {
+      return String(value || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replaceAll('`', '&#96;');
+    }
+
+    function escapeJsString(value) {
+      return String(value ?? '')
+        .replaceAll('\\', '\\\\')
+        .replaceAll("'", "\\'")
+        .replaceAll('\n', '\\n')
+        .replaceAll('\r', '\\r')
+        .replaceAll('</', '<\\/');
+    }
+
+    function buildVoteTokenId(teamId, roundName, voterPlayerId) {
+      return `${teamId}__${slugify(roundName) || 'round'}__${voterPlayerId}`;
+    }
+
+    function getPlayersSortedByName(players) {
+      return (Array.isArray(players) ? players.slice() : []).sort((a, b) => {
+        return String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+      });
+    }
+
+    function normalizeOppositionText(value) {
+      const text = String(value || '').trim();
+      if (!text) return '';
+      if (text.toLowerCase().includes('voting is locked until the coach unlocks the round')) return '';
+      return text;
+    }
+
+    function createStandardRound(index) {
+      return {
+        id: `round_${index}`,
+        name: `Round ${index}`,
+        status: 'open',
+        note: '',
+        venue: ''
+      };
+    }
+
+    function normalizeTeamRounds(rounds, fallbackRound = null) {
+      const list = Array.isArray(rounds) ? rounds.map(round => ({
+        id: round.id || generateId('round'),
+        name: String(round.name || 'Untitled Round').trim(),
+        status: 'open',
+        note: String(round.note || ''),
+        venue: String(round.venue || '')
+      })) : [];
+      for (let index = 1; index <= STANDARD_ROUND_COUNT; index += 1) {
+        const defaultName = `Round ${index}`;
+        if (!list.some(round => round.name.toLowerCase() === defaultName.toLowerCase())) {
+          list.push(createStandardRound(index));
+        }
+      }
+      if (fallbackRound && fallbackRound.name) {
+        const existing = list.find(round => round.name.toLowerCase() === String(fallbackRound.name).toLowerCase());
+        if (existing) {
+          existing.status = fallbackRound.status === 'open' ? 'open' : existing.status;
+          existing.note = fallbackRound.note || existing.note;
+          existing.venue = fallbackRound.venue || existing.venue;
+        } else {
+          list.push({
+            id: fallbackRound.id || generateId('round'),
+            name: fallbackRound.name,
+            status: 'open',
+            note: fallbackRound.note || '',
+            venue: fallbackRound.venue || ''
+          });
+        }
+      }
+      return list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    }
+
+    function getTeamRound(team, roundId) {
+      return (team.rounds || []).find(round => round.id === roundId) || null;
+    }
+
+    function initials(name) {
+      return String(name || '')
+        .split(' ')
+        .filter(Boolean)
+        .map(part => part[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+    }
+
+    function timestampNow() {
+      return new Date().toISOString();
+    }
+
+    function setSyncStatus(message, type) {
+      const chip = document.getElementById('syncStatus');
+      if (!chip) return;
+      chip.textContent = message;
+      chip.style.background = type === 'error'
+        ? 'rgba(255, 122, 122, 0.12)'
+        : type === 'success'
+          ? 'rgba(56, 182, 115, 0.12)'
+          : 'rgba(244, 180, 0, 0.12)';
+      chip.style.borderColor = type === 'error'
+        ? 'rgba(255, 122, 122, 0.28)'
+        : type === 'success'
+          ? 'rgba(56, 182, 115, 0.28)'
+          : 'rgba(244, 180, 0, 0.26)';
+    }
+
+    function showBanner(message, type = 'info') {
+      const banner = document.getElementById('globalBanner');
+      banner.textContent = message;
+      banner.className = `status-banner ${type}`;
+      banner.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideBanner() {
+      document.getElementById('globalBanner').classList.add('hidden');
+    }
+
+    function showMiniBanner(id, message, type) {
+      const el = document.getElementById(id);
+      el.textContent = message;
+      el.className = `mini-banner ${type}`;
+      el.classList.remove('hidden');
+    }
+
+    function hideMiniBanner(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openDialog({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', hideCancel = false, onConfirm = null }) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').textContent = message;
+      document.getElementById('dialogConfirm').textContent = confirmText;
+      document.getElementById('dialogCancel').textContent = cancelText;
+      document.getElementById('dialogCancel').classList.toggle('hidden', hideCancel);
+      dialogConfirmHandler = onConfirm;
+      document.getElementById('dialogOverlay').classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      document.getElementById('dialogOverlay').classList.add('hidden');
+      dialogConfirmHandler = null;
+      pendingVoterPlayerId = null;
+    }
+
+    async function handleDialogConfirm() {
+      if (dialogConfirmHandler) {
+        await dialogConfirmHandler();
+      } else {
+        closeDialog();
+      }
+    }
+
+    function getTeam(teamId) {
+      return state.teams.find(team => team.id === teamId);
+    }
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function ensureTeamDefaults(team) {
+      const normalizedRounds = normalizeTeamRounds(team.rounds, team.round);
+      const selectedRound = normalizedRounds.find(round => round.id === team.currentRoundId)
+        || (team.round && normalizedRounds.find(round => round.name.toLowerCase() === String(team.round.name || '').toLowerCase()))
+        || normalizedRounds[0]
+        || createStandardRound(1);
+      return {
+        id: team.id || generateId('team'),
+        name: team.name || 'Untitled Team',
+        coachName: team.coachName || 'Coach',
+        coachPin: team.coachPin || '0000',
+        rounds: normalizedRounds,
+        currentRoundId: selectedRound.id,
+        round: selectedRound,
+        players: Array.isArray(team.players) ? team.players : [],
+        roundVoterIds: Array.isArray(team.roundVoterIds) ? team.roundVoterIds : [],
+        votesCast: Number(team.votesCast || 0),
+        createdAt: team.createdAt || timestampNow(),
+        updatedAt: team.updatedAt || timestampNow()
+      };
+    }
+
+    function resetView() {
+      ['landingSection', 'parentSection', 'coachSection', 'adminSection'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function goHome() {
+      resetView();
+      hideBanner();
+      document.getElementById('landingSection').classList.remove('hidden');
+    }
+
+    function setParentStep(step) {
+      [1, 2, 3, 4].forEach(index => {
+        const stepNode = document.getElementById(`parentStep${index}`);
+        if (stepNode) {
+          stepNode.classList.toggle('active', index === step);
+        }
+      });
+    }
+
+    function resetParentFlow() {
+      parentFlow = {
+        teamId: '',
+        roundId: '',
+        voterPlayerId: null,
+        selectedPlayerId: null
+      };
+      parentReviewSnapshot = null;
+      pendingVoteSubmission = null;
+      document.getElementById('parentTeamSelect').value = '';
+      document.getElementById('parentRoundSelect').innerHTML = '<option value="">-- Select Round --</option>';
+      const submitButton = document.getElementById('submitVoteButton');
+      if (submitButton) {
+        submitButton.dataset.teamId = '';
+        submitButton.dataset.roundId = '';
+        submitButton.dataset.voterPlayerId = '';
+        submitButton.dataset.selectedPlayerId = '';
+      }
+      hideMiniBanner('parentBanner');
+      document.getElementById('parentStageTeam').classList.remove('hidden');
+      document.getElementById('parentStageVoter').classList.add('hidden');
+      document.getElementById('parentStageVote').classList.add('hidden');
+      document.getElementById('parentStageReview').classList.add('hidden');
+      document.getElementById('parentStageDone').classList.add('hidden');
+      setParentStep(1);
+    }
+
+    function openParentFlow() {
+      resetView();
+      hideBanner();
+      document.getElementById('parentSection').classList.remove('hidden');
+      refreshParentTeamSelect();
+      resetParentFlow();
+    }
+
+    function openCoachPortal() {
+      resetView();
+      hideBanner();
+      document.getElementById('coachSection').classList.remove('hidden');
+      refreshCoachTeamSelect();
+      document.getElementById('coachDashboard').classList.add('hidden');
+      document.getElementById('coachLoginCard').classList.remove('hidden');
+      document.getElementById('coachCreateCard').classList.remove('hidden');
+      document.getElementById('coachPinInput').value = '';
+      hideMiniBanner('coachLoginBanner');
+    }
+
+    function openAdminPortal() {
+      resetView();
+      hideBanner();
+      document.getElementById('adminSection').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminLoginCard').classList.remove('hidden');
+      document.getElementById('adminPinInput').value = '';
+      hideMiniBanner('adminLoginBanner');
+    }
+
+    function refreshParentTeamSelect() {
+      const select = document.getElementById('parentTeamSelect');
+      const previousValue = select.value;
+      select.innerHTML = '<option value="">-- Select Team --</option>';
+      if (!state.teams.length) {
+        select.innerHTML = '<option value="">-- No teams available yet --</option>';
+        refreshParentRoundSelect();
+        return;
+      }
+      state.teams
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .forEach(team => {
+          const option = document.createElement('option');
+          option.value = team.id;
+          option.textContent = team.name;
+          select.appendChild(option);
+        });
+      if (state.teams.some(team => team.id === previousValue)) {
+        select.value = previousValue;
+      }
+      refreshParentRoundSelect();
+    }
+
+    function refreshParentRoundSelect(preferredRoundId = '') {
+      const teamId = document.getElementById('parentTeamSelect').value;
+      const team = getTeam(teamId);
+      const roundSelect = document.getElementById('parentRoundSelect');
+      if (!roundSelect) return;
+      roundSelect.innerHTML = '<option value="">-- Select Round --</option>';
+      if (!team || !team.rounds || !team.rounds.length) {
+        roundSelect.innerHTML = '<option value="">-- No rounds available --</option>';
+        return;
+      }
+      team.rounds.forEach(round => {
+        const option = document.createElement('option');
+        option.value = round.id;
+        option.textContent = round.name;
+        roundSelect.appendChild(option);
+      });
+      const resolvedRoundId = preferredRoundId || team.currentRoundId || team.rounds[0].id;
+      if (team.rounds.some(round => round.id === resolvedRoundId)) {
+        roundSelect.value = resolvedRoundId;
+        parentFlow.roundId = resolvedRoundId;
+      }
+    }
+
+    function refreshVoteRoundSelect(team, preferredRoundId = '') {
+      const select = document.getElementById('voteRoundSelect');
+      if (!select || !team) return;
+      select.innerHTML = '';
+      team.rounds.forEach(round => {
+        const option = document.createElement('option');
+        option.value = round.id;
+        option.textContent = round.name;
+        select.appendChild(option);
+      });
+      const chosenRoundId = preferredRoundId || parentFlow.roundId || team.currentRoundId || (team.rounds[0] && team.rounds[0].id) || '';
+      if (chosenRoundId && team.rounds.some(round => round.id === chosenRoundId)) {
+        select.value = chosenRoundId;
+        parentFlow.roundId = chosenRoundId;
+      }
+      updateVoteRoundTags(team);
+    }
+
+    function refreshCoachTeamSelect() {
+      const select = document.getElementById('coachTeamSelect');
+      const previousValue = select.value;
+      select.innerHTML = '<option value="">-- Select My Team --</option>';
+      if (!state.teams.length) {
+        select.innerHTML = '<option value="">-- No teams created yet --</option>';
+        return;
+      }
+      state.teams
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .forEach(team => {
+          const option = document.createElement('option');
+          option.value = team.id;
+          option.textContent = `${team.name} — Coach ${team.coachName}`;
+          select.appendChild(option);
+        });
+      if (state.teams.some(team => team.id === previousValue)) {
+        select.value = previousValue;
+      }
+    }
+
+    function refreshAllSelectors() {
+      refreshParentTeamSelect();
+      refreshCoachTeamSelect();
+      refreshAdminManageTeamSelect();
+    }
+
+    function refreshAdminManageTeamSelect() {
+      const select = document.getElementById('adminManageTeamSelect');
+      if (!select) return;
+      const previousValue = select.value;
+      if (!state.teams.length) {
+        select.innerHTML = '<option value="">-- No teams created yet --</option>';
+        renderAdminTeamManager();
+        return;
+      }
+      select.innerHTML = '<option value="">-- Select Team --</option>';
+      state.teams
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .forEach(team => {
+          const option = document.createElement('option');
+          option.value = team.id;
+          option.textContent = `${team.name} — ${team.coachName}`;
+          select.appendChild(option);
+        });
+      select.value = state.teams.some(team => team.id === previousValue) ? previousValue : state.teams[0].id;
+      renderAdminTeamManager();
+    }
+
+    function getAdminManagedTeam() {
+      const select = document.getElementById('adminManageTeamSelect');
+      if (!select) return null;
+      return getTeam(select.value);
+    }
+
+    function renderAdminTeamManager() {
+      const team = getAdminManagedTeam();
+      const playerList = document.getElementById('adminManagePlayerList');
+      const roundSelect = document.getElementById('adminEditRoundSelect');
+      if (!team) {
+        ['adminEditTeamName', 'adminEditCoachName', 'adminEditCoachPin', 'adminEditRoundName', 'adminEditRoundNote', 'adminEditRoundVenue'].forEach(id => {
+          const input = document.getElementById(id);
+          if (input) input.value = '';
+        });
+        if (roundSelect) {
+          roundSelect.innerHTML = '<option value="">-- No rounds available --</option>';
+        }
+        if (playerList) {
+          playerList.innerHTML = '<div class="notice">Create a team first to manage names, coach details, and resets.</div>';
+        }
+        return;
+      }
+
+      document.getElementById('adminEditTeamName').value = team.name;
+      document.getElementById('adminEditCoachName').value = team.coachName;
+      document.getElementById('adminEditCoachPin').value = team.coachPin;
+      const currentRound = getTeamRound(team, team.currentRoundId) || team.round;
+      if (roundSelect) {
+        roundSelect.innerHTML = '';
+        (team.rounds || []).forEach(round => {
+          const option = document.createElement('option');
+          option.value = round.id;
+          option.textContent = round.name;
+          roundSelect.appendChild(option);
+        });
+        roundSelect.value = currentRound.id;
+      }
+      document.getElementById('adminEditRoundName').value = currentRound.name;
+      document.getElementById('adminEditRoundNote').value = normalizeOppositionText(currentRound.note);
+      document.getElementById('adminEditRoundVenue').value = currentRound.venue || '';
+
+      if (!team.players.length) {
+        playerList.innerHTML = '<div class="notice">No players added yet for this team.</div>';
+        return;
+      }
+
+      playerList.innerHTML = getPlayersSortedByName(team.players).map(player => `
+        <div class="list-item" style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+          <div style="display:grid;gap:10px;flex:1;">
+            <input id="admin-player-name-${escapeAttribute(player.id)}" class="input" type="text" value="${escapeAttribute(player.name)}">
+            <input id="admin-player-number-${escapeAttribute(player.id)}" class="input" type="text" value="${escapeAttribute(player.number || '')}" placeholder="Jersey / Identifier">
+          </div>
+          <button class="btn-primary" onclick="adminSavePlayerEdits('${escapeJsString(player.id)}')">Save</button>
+        </div>
+      `).join('');
+    }
+
+    function adminOnRoundSelectionChanged() {
+      const team = getAdminManagedTeam();
+      if (!team) return;
+      const roundId = document.getElementById('adminEditRoundSelect').value;
+      const selectedRound = getTeamRound(team, roundId);
+      if (!selectedRound) return;
+      document.getElementById('adminEditRoundName').value = selectedRound.name;
+      document.getElementById('adminEditRoundNote').value = normalizeOppositionText(selectedRound.note);
+      document.getElementById('adminEditRoundVenue').value = selectedRound.venue || '';
+    }
+
+    async function initializeFirebase() {
+      app = firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      cloudReady = true;
+      setSyncStatus('Connected to Firestore. Starting live sync…', 'success');
+      startCloudSubscriptions();
+      goHome();
+    }
+
+    function applyCloudState({ teams = state.teams, activity = state.activityLog }) {
+      state.teams = teams;
+      state.activityLog = activity;
+      refreshAllSelectors();
+      refreshCoachArea();
+      refreshAdminArea();
+      setSyncStatus(`Connected to Firestore: ${teams.length} team(s) loaded`, 'success');
+    }
+
+    function stopCloudSubscriptions() {
+      if (teamsUnsubscribe) {
+        teamsUnsubscribe();
+        teamsUnsubscribe = null;
+      }
+      if (activityUnsubscribe) {
+        activityUnsubscribe();
+        activityUnsubscribe = null;
+      }
+    }
+
+    function startCloudSubscriptions() {
+      stopCloudSubscriptions();
+
+      teamsUnsubscribe = db.collection(TEAM_COLLECTION).onSnapshot(snapshot => {
+        const teams = snapshot.docs
+          .map(doc => ensureTeamDefaults({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => a.name.localeCompare(b.name));
+        applyCloudState({ teams, activity: state.activityLog });
+      }, error => {
+        console.error('Team subscription error:', error);
+        setSyncStatus('Live team sync paused. You can still use manual refresh.', 'error');
+      });
+
+      activityUnsubscribe = db.collection(ACTIVITY_COLLECTION)
+        .orderBy('createdAt', 'desc')
+        .limit(20)
+        .onSnapshot(snapshot => {
+          const activity = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          applyCloudState({ teams: state.teams, activity });
+        }, error => {
+          console.warn('Activity subscription skipped:', error);
+        });
+    }
+
+    async function loadTeamsFromCloud() {
+      const snapshot = await db.collection(TEAM_COLLECTION).get();
+      return snapshot.docs
+        .map(doc => ensureTeamDefaults({ id: doc.id, ...doc.data() }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    async function loadActivityFromCloud() {
+      try {
+        const snapshot = await db.collection(ACTIVITY_COLLECTION)
+          .orderBy('createdAt', 'desc')
+          .limit(20)
+          .get();
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      } catch (error) {
+        console.warn('Activity load skipped:', error);
+        return [];
+      }
+    }
+
+    async function refreshFromCloud(showSuccessBanner = false) {
+      if (!cloudReady) {
+        showBanner('Firestore is not ready yet. Please wait a moment and try again.', 'info');
+        return;
+      }
+      setSyncStatus('Refreshing live Firestore data…', 'info');
+      const teams = await loadTeamsFromCloud();
+      const activity = await loadActivityFromCloud();
+      applyCloudState({ teams, activity });
+      if (showSuccessBanner) {
+        showBanner('Live data refreshed from Firestore.', 'success');
+      }
+    }
+
+    async function createActivity(type, message, teamId = '') {
+      try {
+        const ref = db.collection(ACTIVITY_COLLECTION).doc(generateId('activity'));
+        await ref.set({
+          id: ref.id,
+          type,
+          teamId,
+          message,
+          browserId,
+          createdAt: timestampNow()
+        });
+      } catch (error) {
+        console.warn('Activity write skipped:', error);
+      }
+    }
+
+    async function deleteTeamVoteTokens(teamId) {
+      void teamId;
+      return;
+    }
+
+    function renderPlayerVoteGrid(team) {
+      const grid = document.getElementById('playerVoteGrid');
+      grid.innerHTML = '';
+      getPlayersSortedByName(team.players).forEach(player => {
+        const isSelected = parentFlow.selectedPlayerId === player.id;
+        const isVoter = parentFlow.voterPlayerId === player.id;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `player-choice-button${isSelected ? ' selected' : ''}`;
+        button.textContent = player.name;
+        button.disabled = isVoter;
+        button.title = isVoter ? "You can't vote for yourself." : `Vote for ${player.name}`;
+        if (!isVoter) {
+          button.addEventListener('click', () => toggleVote(player.id));
+        }
+        grid.appendChild(button);
+      });
+    }
+
+    function renderVoterPlayerGrid(team) {
+      const grid = document.getElementById('voterPlayerGrid');
+      grid.innerHTML = '';
+      getPlayersSortedByName(team.players).forEach(player => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'player-choice-button';
+        button.textContent = player.name;
+        button.title = `Vote as ${player.name}`;
+        button.addEventListener('click', () => openVoterConfirm(player.id));
+        grid.appendChild(button);
+      });
+    }
+
+    async function startVoting() {
+      const teamId = document.getElementById('parentTeamSelect').value;
+      const roundId = document.getElementById('parentRoundSelect').value;
+      const team = getTeam(teamId);
+      if (!team) {
+        showMiniBanner('parentBanner', 'Please choose a team before continuing.', 'error');
+        return;
+      }
+      if (!roundId) {
+        showMiniBanner('parentBanner', 'Please choose a round before continuing.', 'error');
+        return;
+      }
+      const selectedRound = getTeamRound(team, roundId);
+      if (!selectedRound) {
+        showMiniBanner('parentBanner', 'The selected round is no longer available. Please choose again.', 'error');
+        return;
+      }
+      if (team.players.length < 3) {
+        showMiniBanner('parentBanner', 'This team needs at least 3 players in the roster before voting can open.', 'error');
+        return;
+      }
+      const effectiveRound = selectedRound;
+      parentFlow.teamId = team.id;
+      parentFlow.roundId = effectiveRound.id;
+      parentFlow.voterPlayerId = null;
+      parentFlow.selectedPlayerId = null;
+      document.getElementById('parentStageTeam').classList.add('hidden');
+      document.getElementById('parentStageVoter').classList.remove('hidden');
+      document.getElementById('parentStageVote').classList.add('hidden');
+      document.getElementById('parentStageReview').classList.add('hidden');
+      document.getElementById('parentStageDone').classList.add('hidden');
+      renderVoterPlayerGrid(team);
+      setParentStep(2);
+      refreshParentRoundSelect(effectiveRound.id);
+      hideMiniBanner('parentBanner');
+    }
+
+    function toggleVote(playerId) {
+      parentFlow.selectedPlayerId = playerId;
+      const team = getTeam(parentFlow.teamId);
+      if (team) renderPlayerVoteGrid(team);
+    }
+
+    function updateVoteRoundTags(team) {
+      const selectedRound = getTeamRound(team, parentFlow.roundId) || team.round;
+      if (!selectedRound) return;
+      document.getElementById('voteHeading').textContent = `Select Player's Player for ${team.name}`;
+      document.getElementById('voteTeamTag').textContent = `Team: ${team.name}`;
+      const opposition = normalizeOppositionText(selectedRound.note);
+      const oppositionText = opposition ? ` vs ${opposition}` : '';
+      const venueText = selectedRound.venue ? ` (${selectedRound.venue})` : '';
+      document.getElementById('voteRoundTag').textContent = `Round: ${selectedRound.name}${oppositionText}${venueText}`;
+    }
+
+    function handleVoteRoundChange() {
+      const team = getTeam(parentFlow.teamId);
+      if (!team) return;
+      const roundId = document.getElementById('voteRoundSelect').value;
+      parentFlow.roundId = roundId;
+      updateVoteRoundTags(team);
+    }
+
+    async function suggestRoundAfterLastVote(teamId, voterPlayerId, fallbackRoundId) {
+      void voterPlayerId;
+      const team = getTeam(teamId);
+      if (!team || !team.rounds || !team.rounds.length) return fallbackRoundId;
+      if (!fallbackRoundId) return team.currentRoundId || team.rounds[0].id;
+      if (team.rounds.some(round => round.id === fallbackRoundId)) return fallbackRoundId;
+      return team.currentRoundId || team.rounds[0].id;
+    }
+
+    function backToTeamSelection() {
+      parentReviewSnapshot = null;
+      pendingVoteSubmission = null;
+      document.getElementById('parentStageTeam').classList.remove('hidden');
+      document.getElementById('parentStageVoter').classList.add('hidden');
+      document.getElementById('parentStageVote').classList.add('hidden');
+      document.getElementById('parentStageReview').classList.add('hidden');
+      setParentStep(1);
+    }
+
+    function openVoterConfirm(playerId) {
+      const team = getTeam(parentFlow.teamId);
+      if (!team) return;
+      const player = team.players.find(item => item.id === playerId);
+      if (!player) return;
+      pendingVoterPlayerId = player.id;
+      openDialog({
+        title: 'Confirm voter',
+        message: `You are voting as ${player.name}.`,
+        confirmText: 'Continue',
+        cancelText: 'Go back',
+        onConfirm: confirmVoterIdentity
+      });
+    }
+
+    async function confirmVoterIdentity() {
+      const team = getTeam(parentFlow.teamId);
+      if (!team) return;
+      const player = team.players.find(item => item.id === pendingVoterPlayerId);
+      if (!player) return;
+
+      closeDialog();
+      parentFlow.voterPlayerId = player.id;
+      parentFlow.selectedPlayerId = null;
+      document.getElementById('voteVoterTag').textContent = `Voting as: ${player.name}`;
+      const suggestedRoundId = await suggestRoundAfterLastVote(team.id, player.id, parentFlow.roundId || team.currentRoundId);
+      parentFlow.roundId = suggestedRoundId;
+      refreshVoteRoundSelect(team, suggestedRoundId);
+      renderPlayerVoteGrid(team);
+      document.getElementById('parentStageVoter').classList.add('hidden');
+      document.getElementById('parentStageVote').classList.remove('hidden');
+      document.getElementById('parentStageReview').classList.add('hidden');
+      setParentStep(3);
+      hideMiniBanner('parentBanner');
+    }
+
+    function backToVoterSelection() {
+      parentReviewSnapshot = null;
+      pendingVoteSubmission = null;
+      document.getElementById('parentStageVoter').classList.remove('hidden');
+      document.getElementById('parentStageVote').classList.add('hidden');
+      document.getElementById('parentStageReview').classList.add('hidden');
+      setParentStep(2);
+    }
+
+    function recoverSubmitStateFromReview(team) {
+      if (!team) return;
+      const submitButton = document.getElementById('submitVoteButton');
+      const dataset = submitButton ? submitButton.dataset : {};
+      if (!parentFlow.teamId && dataset.teamId) {
+        parentFlow.teamId = dataset.teamId;
+      }
+      if (!parentFlow.roundId && dataset.roundId) {
+        parentFlow.roundId = dataset.roundId;
+      }
+      if (!parentFlow.voterPlayerId && dataset.voterPlayerId) {
+        parentFlow.voterPlayerId = dataset.voterPlayerId;
+      }
+      if (!parentFlow.selectedPlayerId && dataset.selectedPlayerId) {
+        parentFlow.selectedPlayerId = dataset.selectedPlayerId;
+      }
+      const voteRoundSelect = document.getElementById('voteRoundSelect');
+      if (!parentFlow.roundId && voteRoundSelect && voteRoundSelect.value) {
+        parentFlow.roundId = voteRoundSelect.value;
+      }
+      const summaryItems = Array.from(document.querySelectorAll('#voteSummaryList .summary-item')).map(item => item.textContent || '');
+      const roundLine = summaryItems.find(text => text.startsWith('Round:'));
+      const voterLine = summaryItems.find(text => text.startsWith('Voting as:'));
+      const playerLine = summaryItems.find(text => text.startsWith("Player's Player:"));
+      if (!parentFlow.roundId && roundLine) {
+        const roundName = roundLine.replace('Round:', '').trim();
+        const round = (team.rounds || []).find(item => item.name === roundName);
+        if (round) parentFlow.roundId = round.id;
+      }
+      if (!parentFlow.voterPlayerId && voterLine) {
+        const voterName = voterLine.replace('Voting as:', '').trim();
+        const voter = team.players.find(item => item.name === voterName);
+        if (voter) parentFlow.voterPlayerId = voter.id;
+      }
+      if (!parentFlow.selectedPlayerId && playerLine) {
+        const selectedName = playerLine.replace("Player's Player:", '').trim();
+        const selected = team.players.find(item => item.name === selectedName);
+        if (selected) parentFlow.selectedPlayerId = selected.id;
+      }
+    }
+
+    function recoverSubmitStateFromVoteUI(team) {
+      if (!team) return;
+      const voteRoundSelect = document.getElementById('voteRoundSelect');
+      if (!parentFlow.roundId && voteRoundSelect && voteRoundSelect.value) {
+        parentFlow.roundId = voteRoundSelect.value;
+      }
+      if (!parentFlow.voterPlayerId) {
+        const voterTag = document.getElementById('voteVoterTag');
+        const voterName = voterTag ? voterTag.textContent.replace('Voting as:', '').trim() : '';
+        if (voterName) {
+          const voter = team.players.find(item => item.name === voterName);
+          if (voter) parentFlow.voterPlayerId = voter.id;
+        }
+      }
+      if (!parentFlow.selectedPlayerId) {
+        const selectedButton = document.querySelector('#playerVoteGrid .player-choice-button.selected');
+        const selectedName = selectedButton ? selectedButton.textContent.trim() : '';
+        if (selectedName) {
+          const selected = team.players.find(item => item.name === selectedName);
+          if (selected) parentFlow.selectedPlayerId = selected.id;
+        }
+      }
+    }
+
+    async function submitVotes(payload = null) {
+      if (!cloudReady) {
+        showMiniBanner('parentBanner', 'Firestore is still connecting. Please try again in a moment.', 'error');
+        return;
+      }
+      const submitState = payload || pendingVoteSubmission || parentReviewSnapshot || parentFlow;
+      const effectiveTeamId = submitState.teamId || parentFlow.teamId || '';
+      const team = getTeam(effectiveTeamId);
+      if (!team) {
+        showMiniBanner('parentBanner', 'Could not find the selected team. Please restart voting and try again.', 'error');
+        return;
+      }
+      if (!pendingVoteSubmission) {
+        const selectedRound = getTeamRound(team, parentFlow.roundId) || getTeamRound(team, team.currentRoundId) || team.round;
+        const voter = team.players.find(item => item.id === parentFlow.voterPlayerId);
+        const player = team.players.find(item => item.id === parentFlow.selectedPlayerId);
+        pendingVoteSubmission = {
+          teamId: team.id,
+          roundId: selectedRound ? selectedRound.id : '',
+          voterPlayerId: voter ? voter.id : parentFlow.voterPlayerId,
+          selectedPlayerId: player ? player.id : parentFlow.selectedPlayerId,
+          roundName: selectedRound ? selectedRound.name : '',
+          voterName: voter ? voter.name : '',
+          selectedPlayerName: player ? player.name : ''
+        };
+      }
+      if (!parentFlow.teamId && effectiveTeamId) {
+        parentFlow.teamId = effectiveTeamId;
+      }
+      if (!parentFlow.voterPlayerId && submitState.voterPlayerId) {
+        parentFlow.voterPlayerId = submitState.voterPlayerId;
+      }
+      if (!parentFlow.selectedPlayerId && submitState.selectedPlayerId) {
+        parentFlow.selectedPlayerId = submitState.selectedPlayerId;
+      }
+      if (!parentFlow.roundId && submitState.roundId) {
+        parentFlow.roundId = submitState.roundId;
+      }
+      if (!parentFlow.roundId && submitState.roundName) {
+        const roundByName = (team.rounds || []).find(item => item.name === submitState.roundName);
+        if (roundByName) parentFlow.roundId = roundByName.id;
+      }
+      if (!parentFlow.voterPlayerId && submitState.voterName) {
+        const voterByName = team.players.find(item => item.name === submitState.voterName);
+        if (voterByName) parentFlow.voterPlayerId = voterByName.id;
+      }
+      if (!parentFlow.selectedPlayerId && submitState.selectedPlayerName) {
+        const selectedByName = team.players.find(item => item.name === submitState.selectedPlayerName);
+        if (selectedByName) parentFlow.selectedPlayerId = selectedByName.id;
+      }
+      recoverSubmitStateFromReview(team);
+      recoverSubmitStateFromVoteUI(team);
+      if (!parentFlow.roundId) {
+        parentFlow.roundId = team.currentRoundId || ((team.rounds && team.rounds[0]) ? team.rounds[0].id : '');
+      }
+
+      const button = document.getElementById('submitVoteButton');
+      button.disabled = true;
+      button.textContent = 'Submitting…';
+
+      const teamRef = db.collection(TEAM_COLLECTION).doc(team.id);
+      try {
+        await db.runTransaction(async transaction => {
+          const teamDoc = await transaction.get(teamRef);
+          if (!teamDoc.exists) {
+            throw new Error('The selected team no longer exists.');
+          }
+
+          const liveTeam = ensureTeamDefaults({ id: teamDoc.id, ...teamDoc.data() });
+          const selectedRound = getTeamRound(liveTeam, parentFlow.roundId)
+            || getTeamRound(liveTeam, liveTeam.currentRoundId)
+            || (liveTeam.rounds && liveTeam.rounds[0]);
+          if (!selectedRound) throw new Error('No round is available for this team.');
+          if (!parentFlow.voterPlayerId) {
+            throw new Error('Please confirm which player is voting first.');
+          }
+
+          const updatedTeam = clone(liveTeam);
+          let voter = updatedTeam.players.find(item => item.id === parentFlow.voterPlayerId);
+          let player = updatedTeam.players.find(item => item.id === parentFlow.selectedPlayerId);
+          const summaryItems = Array.from(document.querySelectorAll('#voteSummaryList .summary-item')).map(item => item.textContent || '');
+          if (!voter) {
+            const voterLine = summaryItems.find(text => text.startsWith('Voting as:'));
+            if (voterLine) {
+              const voterName = voterLine.replace('Voting as:', '').trim();
+              voter = updatedTeam.players.find(item => item.name === voterName) || null;
+            }
+          }
+          if (!player) {
+            const playerLine = summaryItems.find(text => text.startsWith("Player's Player:"));
+            if (playerLine) {
+              const playerName = playerLine.replace("Player's Player:", '').trim();
+              player = updatedTeam.players.find(item => item.name === playerName) || null;
+            }
+          }
+          if (!voter) {
+            throw new Error('The selected voter no longer exists.');
+          }
+          const voteTokenId = buildVoteTokenId(updatedTeam.id, selectedRound.name, voter.id);
+          const roundVoteKey = voteTokenId;
+          const roundVoterIds = Array.isArray(updatedTeam.roundVoterIds) ? updatedTeam.roundVoterIds : [];
+          const hasAlreadyVoted = roundVoterIds.includes(roundVoteKey) || roundVoterIds.includes(voter.id);
+          if (hasAlreadyVoted) {
+            throw new Error('That player has already voted for this team in the current round.');
+          }
+          if (!player) {
+            throw new Error('Please choose a player before submitting the vote.');
+          }
+          if (player.id === voter.id) {
+            throw new Error('Players cannot vote for themselves.');
+          }
+          player.roundVotes += 1;
+          player.seasonVotes += 1;
+          updatedTeam.votesCast += 1;
+          updatedTeam.roundVoterIds = Array.from(new Set([...(updatedTeam.roundVoterIds || []), roundVoteKey]));
+          updatedTeam.updatedAt = timestampNow();
+
+          transaction.set(teamRef, updatedTeam, { merge: true });
+        });
+
+        const selectedRound = getTeamRound(team, parentFlow.roundId) || team.round;
+        await createActivity('vote_submitted', `Vote submitted by ${team.players.find(item => item.id === parentFlow.voterPlayerId)?.name || 'player'} for ${team.name} (${selectedRound.name})`, team.id);
+        document.getElementById('parentStageReview').classList.add('hidden');
+        document.getElementById('parentStageDone').classList.remove('hidden');
+        pendingVoteSubmission = null;
+        parentReviewSnapshot = null;
+        setParentStep(4);
+        showMiniBanner('parentBanner', 'Vote submitted successfully.', 'success');
+      } catch (error) {
+        const details = error && error.code ? `${error.message} (${error.code})` : (error.message || 'Unable to submit the vote right now.');
+        showMiniBanner('parentBanner', details, 'error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Submit Vote';
+      }
+    }
+
+    function coachLogin() {
+      const teamId = document.getElementById('coachTeamSelect').value;
+      const pin = document.getElementById('coachPinInput').value.trim();
+      const team = getTeam(teamId);
+      if (!team || !pin || team.coachPin !== pin) {
+        showMiniBanner('coachLoginBanner', 'Incorrect team or PIN. Please try again.', 'error');
+        return;
+      }
+      coachSessionTeamId = team.id;
+      document.getElementById('coachLoginCard').classList.add('hidden');
+      document.getElementById('coachCreateCard').classList.add('hidden');
+      document.getElementById('coachDashboard').classList.remove('hidden');
+      showCoachTab('coachOverview', document.querySelector('[data-coach-tab="coachOverview"]'));
+      refreshCoachArea();
+      showBanner(`Logged in as coach for ${team.name}.`, 'success');
+    }
+
+    async function createCoachTeam() {
+      if (!cloudReady) {
+        showBanner('Firestore is still connecting. Please wait before creating a team.', 'info');
+        return;
+      }
+      const coachName = document.getElementById('newCoachName').value.trim();
+      const teamName = document.getElementById('newTeamName').value.trim();
+      const coachPin = document.getElementById('newCoachPin').value.trim();
+      if (!coachName || !teamName || coachPin.length < 4) {
+        showBanner('Please enter a coach name, team name, and a PIN with at least 4 characters.', 'error');
+        return;
+      }
+      try {
+        const rounds = normalizeTeamRounds([]);
+        const newTeam = ensureTeamDefaults({
+          id: generateId('team'),
+          name: teamName,
+          coachName,
+          coachPin,
+          rounds,
+          currentRoundId: rounds[0].id,
+          round: rounds[0],
+          players: [],
+          roundVoterIds: [],
+          votesCast: 0,
+          createdAt: timestampNow(),
+          updatedAt: timestampNow()
+        });
+        await db.collection(TEAM_COLLECTION).doc(newTeam.id).set(newTeam);
+        await createActivity('team_created_by_coach', `Coach ${coachName} created ${teamName}`, newTeam.id);
+        document.getElementById('newCoachName').value = '';
+        document.getElementById('newTeamName').value = '';
+        document.getElementById('newCoachPin').value = '';
+        await refreshFromCloud(false);
+        showBanner(`Team created successfully: ${teamName}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to create team right now: ${error.message}`, 'error');
+      }
+    }
+
+    function showCoachTab(tabId, button) {
+      document.querySelectorAll('.coach-tab').forEach(tab => tab.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+      document.querySelectorAll('[data-coach-tab]').forEach(tabButton => tabButton.classList.remove('active'));
+      if (button) button.classList.add('active');
+    }
+
+    function refreshCoachArea() {
+      if (!coachSessionTeamId) return;
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+
+      document.getElementById('coachStats').innerHTML = `
+        <div class="stat"><div class="stat-label">Team</div><div class="stat-value">${escapeHtml(team.name)}</div></div>
+        <div class="stat"><div class="stat-label">Players</div><div class="stat-value">${team.players.length}</div></div>
+        <div class="stat"><div class="stat-label">Votes Cast</div><div class="stat-value">${team.votesCast}</div></div>
+        <div class="stat"><div class="stat-label">Round Access</div><div class="stat-value">Open</div></div>
+      `;
+
+      document.getElementById('coachTeamDetails').innerHTML = `
+        <p><strong>Coach:</strong> ${escapeHtml(team.coachName)}</p>
+        <p><strong>Current Round:</strong> ${escapeHtml(team.round.name)}</p>
+        <p><strong>Opposition Team:</strong> ${escapeHtml(team.round.note || 'Not set')}</p>
+      `;
+
+      document.getElementById('coachSharingInfo').innerHTML = `
+        <div class="muted-box">
+          <p><strong>Voting message</strong></p>
+          <p class="tiny">Tell players and families to open this page, select <strong>${escapeHtml(team.name)}</strong>, and vote during <strong>${escapeHtml(team.round.name)}</strong>.</p>
+          <p class="tiny">Round access: <strong>Open for voting</strong></p>
+        </div>
+      `;
+
+      const coachRoundSelect = document.getElementById('coachRoundSelect');
+      coachRoundSelect.innerHTML = '';
+      team.rounds.forEach(round => {
+        const option = document.createElement('option');
+        option.value = round.id;
+        option.textContent = round.name;
+        coachRoundSelect.appendChild(option);
+      });
+      coachRoundSelect.value = team.currentRoundId;
+
+      const coachNonVoterRoundSelect = document.getElementById('coachNonVoterRoundSelect');
+      coachNonVoterRoundSelect.innerHTML = '';
+      team.rounds.forEach(round => {
+        const option = document.createElement('option');
+        option.value = round.id;
+        option.textContent = round.name;
+        coachNonVoterRoundSelect.appendChild(option);
+      });
+      coachNonVoterRoundSelect.value = team.currentRoundId;
+      document.getElementById('roundNameInput').value = team.round.name;
+      document.getElementById('roundCloseNote').value = normalizeOppositionText(team.round.note);
+      document.getElementById('roundVenueInput').value = team.round.venue || '';
+
+      renderCoachPlayers(team);
+      renderCoachResults(team);
+      renderCoachNonVoters(team, coachNonVoterRoundSelect.value);
+    }
+
+    function hasPlayerVotedInRound(team, round, player) {
+      const roundVoterIds = Array.isArray(team.roundVoterIds) ? team.roundVoterIds : [];
+      const keyedToken = buildVoteTokenId(team.id, round.name, player.id);
+      if (roundVoterIds.includes(keyedToken)) return true;
+      const isCurrentRound = (team.currentRoundId || '') === round.id;
+      if (isCurrentRound && roundVoterIds.includes(player.id)) return true;
+      return false;
+    }
+
+    function renderCoachNonVoters(team, roundId) {
+      const wrap = document.getElementById('coachNonVoterList');
+      if (!wrap) return;
+      const selectedRound = getTeamRound(team, roundId) || getTeamRound(team, team.currentRoundId) || team.round;
+      if (!selectedRound) {
+        wrap.className = 'notice';
+        wrap.textContent = 'No round available.';
+        return;
+      }
+      if (!team.players.length) {
+        wrap.className = 'notice';
+        wrap.textContent = 'No players added yet.';
+        return;
+      }
+      const nonVoters = getPlayersSortedByName(team.players).filter(player => !hasPlayerVotedInRound(team, selectedRound, player));
+      if (!nonVoters.length) {
+        wrap.className = 'mini-banner success';
+        wrap.textContent = `All players have voted for ${selectedRound.name}.`;
+        return;
+      }
+      wrap.className = 'notice';
+      wrap.innerHTML = `
+        <strong>${nonVoters.length} player(s) still to vote for ${escapeHtml(selectedRound.name)}:</strong>
+        <ul class="simple-list" style="margin-top:8px;">
+          ${nonVoters.map(player => `<li>${escapeHtml(player.name)}</li>`).join('')}
+        </ul>
+      `;
+    }
+
+    function onCoachNonVoterRoundChanged() {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const roundId = document.getElementById('coachNonVoterRoundSelect').value;
+      renderCoachNonVoters(team, roundId);
+    }
+
+    function renderCoachPlayers(team) {
+      const wrap = document.getElementById('coachPlayerList');
+      if (!team.players.length) {
+        wrap.innerHTML = '<div class="notice">No players added yet. Add your first player above to make the team vote-ready.</div>';
+        return;
+      }
+      wrap.innerHTML = getPlayersSortedByName(team.players).map(player => `
+        <div class="list-item" style="display:flex;justify-content:space-between;gap:12px;align-items:center;">
+          <div style="display:grid;gap:10px;flex:1;">
+            <input id="edit-name-${escapeAttribute(player.id)}" class="input" type="text" value="${escapeAttribute(player.name)}">
+            <input id="edit-number-${escapeAttribute(player.id)}" class="input" type="text" value="${escapeAttribute(player.number || '')}" placeholder="Jersey / Identifier">
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+            <button class="btn-primary" onclick="savePlayerEdits('${escapeJsString(player.id)}')">Save</button>
+            <button class="btn-danger" onclick="removePlayer('${escapeJsString(player.id)}')">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function addPlayer() {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const name = document.getElementById('playerNameInput').value.trim();
+      const number = document.getElementById('playerNumberInput').value.trim();
+      if (!name) {
+        showBanner('Please enter a player name.', 'error');
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+        updatedTeam.players.push({
+          id: generateId('player'),
+          name,
+          number,
+          seasonVotes: 0,
+          roundVotes: 0
+        });
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('player_added', `Added ${name} to ${updatedTeam.name}`, updatedTeam.id);
+        document.getElementById('playerNameInput').value = '';
+        document.getElementById('playerNumberInput').value = '';
+        await refreshFromCloud(false);
+        showBanner(`${name} was added to ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to add player right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function removePlayer(playerId) {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      try {
+        const updatedTeam = clone(team);
+        updatedTeam.players = updatedTeam.players.filter(player => player.id !== playerId);
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('player_removed', `Removed a player from ${updatedTeam.name}`, updatedTeam.id);
+        await refreshFromCloud(false);
+        showBanner('Player removed from the team roster.', 'success');
+      } catch (error) {
+        showBanner(`Unable to remove player right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function savePlayerEdits(playerId) {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const updatedTeam = clone(team);
+      const player = updatedTeam.players.find(item => item.id === playerId);
+      if (!player) return;
+      const newName = document.getElementById(`edit-name-${playerId}`).value.trim();
+      const newNumber = document.getElementById(`edit-number-${playerId}`).value.trim();
+      if (!newName) {
+        showBanner('Player name cannot be blank.', 'error');
+        return;
+      }
+      try {
+        player.name = newName;
+        player.number = newNumber;
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('player_updated', `Updated a player in ${updatedTeam.name}`, updatedTeam.id);
+        await refreshFromCloud(false);
+        showBanner('Player details updated.', 'success');
+      } catch (error) {
+        showBanner(`Unable to update player right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function saveRoundSettings() {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const updatedTeam = clone(team);
+      const selectedRoundId = document.getElementById('coachRoundSelect').value || updatedTeam.currentRoundId;
+      const round = updatedTeam.rounds.find(item => item.id === selectedRoundId);
+      if (!round) {
+        showBanner('Please select a valid round.', 'error');
+        return;
+      }
+      round.name = round.name || 'Current Round';
+      round.status = 'open';
+      round.note = normalizeOppositionText(document.getElementById('roundCloseNote').value);
+      round.venue = document.getElementById('roundVenueInput').value.trim();
+      updatedTeam.currentRoundId = round.id;
+      updatedTeam.round = round;
+      try {
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('round_updated', `Updated round for ${updatedTeam.name} to ${round.name}`, updatedTeam.id);
+        showBanner(`Round settings saved for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to save round settings right now: ${error.message}`, 'error');
+      }
+    }
+
+    function onCoachRoundSelectionChanged() {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const roundId = document.getElementById('coachRoundSelect').value;
+      const selectedRound = getTeamRound(team, roundId);
+      if (!selectedRound) return;
+      document.getElementById('roundNameInput').value = selectedRound.name;
+      document.getElementById('roundCloseNote').value = normalizeOppositionText(selectedRound.note);
+      document.getElementById('roundVenueInput').value = selectedRound.venue || '';
+    }
+
+    async function coachAddRound() {
+      const team = getTeam(coachSessionTeamId);
+      if (!team) return;
+      const name = document.getElementById('coachNewRoundName').value.trim();
+      if (!name) {
+        showBanner('Please enter a round name.', 'error');
+        return;
+      }
+      if (team.rounds.some(round => round.name.toLowerCase() === name.toLowerCase())) {
+        showBanner('That round name already exists for this team.', 'error');
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+        const newRound = {
+          id: generateId('round'),
+          name,
+          status: 'open',
+          note: ''
+        };
+        updatedTeam.rounds.push(newRound);
+        updatedTeam.currentRoundId = newRound.id;
+        updatedTeam.round = newRound;
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        document.getElementById('coachNewRoundName').value = '';
+        await createActivity('round_added_by_coach', `Coach added round ${name} for ${updatedTeam.name}`, updatedTeam.id);
+        showBanner(`Added round ${name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to add round right now: ${error.message}`, 'error');
+      }
+    }
+
+    function renderCoachResults(team) {
+      const body = document.getElementById('coachResultsBody');
+      if (!team.players.length) {
+        body.innerHTML = '<tr><td colspan="2">No players added yet.</td></tr>';
+        return;
+      }
+      const sorted = team.players.slice().sort((a, b) => b.seasonVotes - a.seasonVotes);
+      const leaderVotes = sorted[0] ? sorted[0].seasonVotes : 0;
+      body.innerHTML = sorted.map(player => `
+        <tr>
+          <td class="${player.seasonVotes === leaderVotes && leaderVotes > 0 ? 'leader' : ''}">${escapeHtml(player.name)}</td>
+          <td>${player.seasonVotes}</td>
+        </tr>
+      `).join('');
+    }
+
+    function logoutCoach() {
+      coachSessionTeamId = null;
+      openCoachPortal();
+      showBanner('Coach logged out.', 'info');
+    }
+
+    function adminLogin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (pin !== ADMIN_PIN) {
+        showMiniBanner('adminLoginBanner', 'Incorrect admin PIN. Please try again.', 'error');
+        return;
+      }
+      adminLoggedIn = true;
+      document.getElementById('adminLoginCard').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+      refreshAdminArea();
+      showBanner('Admin dashboard loaded.', 'success');
+    }
+
+    function refreshAdminArea() {
+      if (!adminLoggedIn) return;
+      const totalPlayers = state.teams.reduce((sum, team) => sum + team.players.length, 0);
+      const totalVotes = state.teams.reduce((sum, team) => sum + team.votesCast, 0);
+      document.getElementById('adminStats').innerHTML = `
+        <div class="stat"><div class="stat-label">Teams</div><div class="stat-value">${state.teams.length}</div></div>
+        <div class="stat"><div class="stat-label">Players</div><div class="stat-value">${totalPlayers}</div></div>
+        <div class="stat"><div class="stat-label">Votes Cast</div><div class="stat-value">${totalVotes}</div></div>
+        <div class="stat"><div class="stat-label">Recent Activity</div><div class="stat-value">${state.activityLog.length}</div></div>
+      `;
+
+      const body = document.getElementById('adminTableBody');
+      body.innerHTML = state.teams
+        .slice()
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map(team => {
+          const sortedPlayers = team.players.slice().sort((a, b) => b.seasonVotes - a.seasonVotes);
+          const leader = sortedPlayers[0] && sortedPlayers[0].seasonVotes > 0 ? sortedPlayers[0] : null;
+          return `
+            <tr>
+              <td>${escapeHtml(team.name)}</td>
+              <td>${escapeHtml(team.coachName)}</td>
+              <td>${escapeHtml(team.round.name)}<div class="tiny">${escapeHtml(team.round.note || 'Opposition not set')}</div></td>
+              <td>${team.players.length}</td>
+              <td>${team.votesCast}</td>
+              <td>${leader ? `${escapeHtml(leader.name)} (${leader.seasonVotes})` : 'No votes yet'}</td>
+            </tr>
+          `;
+        }).join('');
+      renderAdminTeamManager();
+    }
+
+    async function adminCreateTeam() {
+      if (!cloudReady) {
+        showBanner('Firestore is still connecting. Please wait before creating a team.', 'info');
+        return;
+      }
+      const coachName = document.getElementById('adminCoachName').value.trim();
+      const teamName = document.getElementById('adminTeamName').value.trim();
+      const coachPin = document.getElementById('adminCoachPin').value.trim();
+      if (!coachName || !teamName || coachPin.length < 4) {
+        showBanner('Please enter a coach name, team name, and coach PIN.', 'error');
+        return;
+      }
+      try {
+        const rounds = normalizeTeamRounds([]);
+        const newTeam = ensureTeamDefaults({
+          id: generateId('team'),
+          name: teamName,
+          coachName,
+          coachPin,
+          rounds,
+          currentRoundId: rounds[0].id,
+          round: rounds[0],
+          players: [],
+          roundVoterIds: [],
+          votesCast: 0,
+          createdAt: timestampNow(),
+          updatedAt: timestampNow()
+        });
+        await db.collection(TEAM_COLLECTION).doc(newTeam.id).set(newTeam);
+        await createActivity('team_created_by_admin', `Admin created ${teamName} for ${coachName}`, newTeam.id);
+        document.getElementById('adminCoachName').value = '';
+        document.getElementById('adminTeamName').value = '';
+        document.getElementById('adminCoachPin').value = '';
+        await refreshFromCloud(false);
+        showBanner(`Admin created ${teamName}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to create admin team right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminSaveTeamDetails() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team to update.', 'error');
+        return;
+      }
+      const updatedTeam = clone(team);
+      const teamName = document.getElementById('adminEditTeamName').value.trim();
+      const coachName = document.getElementById('adminEditCoachName').value.trim();
+      const coachPin = document.getElementById('adminEditCoachPin').value.trim();
+      const selectedRoundId = document.getElementById('adminEditRoundSelect').value || updatedTeam.currentRoundId;
+      const roundName = document.getElementById('adminEditRoundName').value.trim();
+      const roundNote = normalizeOppositionText(document.getElementById('adminEditRoundNote').value);
+      const roundVenue = document.getElementById('adminEditRoundVenue').value.trim();
+
+      if (!teamName || !coachName || coachPin.length < 4 || !roundName) {
+        showBanner('Please enter a team name, coach name, coach PIN, and round name.', 'error');
+        return;
+      }
+
+      try {
+        updatedTeam.name = teamName;
+        updatedTeam.coachName = coachName;
+        updatedTeam.coachPin = coachPin;
+        const selectedRound = updatedTeam.rounds.find(round => round.id === selectedRoundId) || updatedTeam.rounds[0];
+        selectedRound.name = roundName;
+        selectedRound.status = 'open';
+        selectedRound.note = roundNote;
+        selectedRound.venue = roundVenue;
+        if (selectedRound.id === updatedTeam.currentRoundId) {
+          updatedTeam.round = selectedRound;
+        } else {
+          updatedTeam.round = getTeamRound(updatedTeam, updatedTeam.currentRoundId) || updatedTeam.rounds[0];
+        }
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('team_updated_by_admin', `Admin updated ${updatedTeam.name}`, updatedTeam.id);
+        await refreshFromCloud(false);
+        showBanner(`Updated details for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to save team details right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminAddRound() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team first.', 'error');
+        return;
+      }
+      const name = document.getElementById('adminNewRoundName').value.trim();
+      if (!name) {
+        showBanner('Please enter a round name.', 'error');
+        return;
+      }
+      if (team.rounds.some(round => round.name.toLowerCase() === name.toLowerCase())) {
+        showBanner('That round name already exists for this team.', 'error');
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+          const newRound = {
+            id: generateId('round'),
+            name,
+            status: 'open',
+            note: '',
+            venue: ''
+          };
+        updatedTeam.rounds.push(newRound);
+        updatedTeam.currentRoundId = newRound.id;
+        updatedTeam.round = newRound;
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        document.getElementById('adminNewRoundName').value = '';
+        await createActivity('round_added_by_admin', `Admin added round ${name} for ${updatedTeam.name}`, updatedTeam.id);
+        showBanner(`Added round ${name} for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to add round right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminDeleteRound() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team first.', 'error');
+        return;
+      }
+      if (!team.rounds || team.rounds.length <= 1) {
+        showBanner('At least one round must remain for each team.', 'error');
+        return;
+      }
+      const selectedRoundId = document.getElementById('adminEditRoundSelect').value || team.currentRoundId;
+      const selectedRound = getTeamRound(team, selectedRoundId);
+      if (!selectedRound) {
+        showBanner('Please select a valid round to delete.', 'error');
+        return;
+      }
+      if (!window.confirm(`Delete ${selectedRound.name} from ${team.name}?`)) {
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+        updatedTeam.rounds = updatedTeam.rounds.filter(round => round.id !== selectedRound.id);
+        if (updatedTeam.currentRoundId === selectedRound.id) {
+          updatedTeam.currentRoundId = updatedTeam.rounds[0].id;
+        }
+        updatedTeam.round = getTeamRound(updatedTeam, updatedTeam.currentRoundId) || updatedTeam.rounds[0];
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('round_deleted_by_admin', `Admin deleted round ${selectedRound.name} for ${updatedTeam.name}`, updatedTeam.id);
+        await refreshFromCloud(false);
+        showBanner(`Deleted ${selectedRound.name} for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to delete round right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminResetRound() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team to reset.', 'error');
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+        updatedTeam.players = updatedTeam.players.map(player => ({
+          ...player,
+          roundVotes: 0
+        }));
+        updatedTeam.roundVoterIds = [];
+        updatedTeam.votesCast = 0;
+        const firstStandardRound = (updatedTeam.rounds || []).find(round => String(round.name || '').toLowerCase() === 'round 1')
+          || (updatedTeam.rounds && updatedTeam.rounds[0]);
+        if (firstStandardRound) {
+          updatedTeam.currentRoundId = firstStandardRound.id;
+          updatedTeam.round = firstStandardRound;
+        }
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await deleteTeamVoteTokens(updatedTeam.id);
+        await createActivity('round_reset_by_admin', `Admin reset round votes for ${updatedTeam.name}`, updatedTeam.id);
+        showBanner(`Round votes reset for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to reset round right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminResetSeason() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team to reset.', 'error');
+        return;
+      }
+      try {
+        const updatedTeam = clone(team);
+        updatedTeam.players = updatedTeam.players.map(player => ({
+          ...player,
+          roundVotes: 0,
+          seasonVotes: 0
+        }));
+        updatedTeam.roundVoterIds = [];
+        updatedTeam.votesCast = 0;
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await deleteTeamVoteTokens(updatedTeam.id);
+        await createActivity('season_reset_by_admin', `Admin reset season votes for ${updatedTeam.name}`, updatedTeam.id);
+        showBanner(`Season votes reset for ${updatedTeam.name}.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to reset season right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function adminSavePlayerEdits(playerId) {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team first.', 'error');
+        return;
+      }
+      const updatedTeam = clone(team);
+      const player = updatedTeam.players.find(item => item.id === playerId);
+      if (!player) return;
+      const newName = document.getElementById(`admin-player-name-${playerId}`).value.trim();
+      const newNumber = document.getElementById(`admin-player-number-${playerId}`).value.trim();
+      if (!newName) {
+        showBanner('Player name cannot be blank.', 'error');
+        return;
+      }
+      try {
+        player.name = newName;
+        player.number = newNumber;
+        updatedTeam.updatedAt = timestampNow();
+        await db.collection(TEAM_COLLECTION).doc(updatedTeam.id).set(updatedTeam, { merge: true });
+        await createActivity('player_updated_by_admin', `Admin updated a player in ${updatedTeam.name}`, updatedTeam.id);
+        await refreshFromCloud(false);
+        showBanner('Player details updated by admin.', 'success');
+      } catch (error) {
+        showBanner(`Unable to update player right now: ${error.message}`, 'error');
+      }
+    }
+
+    async function deleteQuerySnapshot(snapshot) {
+      if (!snapshot || snapshot.empty) return;
+      for (let index = 0; index < snapshot.docs.length; index += 400) {
+        const batch = db.batch();
+        snapshot.docs.slice(index, index + 400).forEach(doc => {
+          batch.delete(doc.ref);
+        });
+        await batch.commit();
+      }
+    }
+
+    async function adminDeleteTeam() {
+      const team = getAdminManagedTeam();
+      if (!team) {
+        showBanner('Please select a team to delete.', 'error');
+        return;
+      }
+
+      const confirmed = window.confirm(`Delete ${team.name}? This will remove the team from the live app.`);
+      if (!confirmed) return;
+
+      try {
+        await db.collection(TEAM_COLLECTION).doc(team.id).delete();
+
+        try {
+          const activitySnapshot = await db.collection(ACTIVITY_COLLECTION).where('teamId', '==', team.id).get();
+          await deleteQuerySnapshot(activitySnapshot);
+        } catch (error) {
+          console.warn('Activity cleanup skipped:', error);
+        }
+
+        await deleteTeamVoteTokens(team.id);
+
+        if (coachSessionTeamId === team.id) {
+          coachSessionTeamId = null;
+        }
+
+        showBanner(`${team.name} was deleted.`, 'success');
+      } catch (error) {
+        showBanner(`Unable to delete team right now: ${error.message}`, 'error');
+      }
+    }
+
+    function createCsvSummary() {
+      const rows = [['Team', 'Coach', 'Current Round', 'Player', 'Round Votes', 'Season Votes']];
+      state.teams.forEach(team => {
+        if (!team.players.length) {
+          rows.push([team.name, team.coachName, team.round.name, '', '', '']);
+        } else {
+          team.players.forEach(player => {
+            rows.push([team.name, team.coachName, team.round.name, player.name, player.roundVotes, player.seasonVotes]);
+          });
+        }
+      });
+      return rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\n');
+    }
+
+    async function tryClipboardWrite(text, successMessage) {
+      if (!navigator.clipboard) {
+        showBanner('Clipboard access is unavailable here. Use the export box to copy manually.', 'info');
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      showBanner(successMessage, 'success');
+    }
+
+    async function copyCsvExport() {
+      const csv = createCsvSummary();
+      document.getElementById('exportOutput').value = csv;
+      await tryClipboardWrite(csv, 'CSV summary copied to clipboard.');
+    }
+
+    async function copyJsonExport() {
+      const json = JSON.stringify(state, null, 2);
+      document.getElementById('exportOutput').value = json;
+      await tryClipboardWrite(json, 'JSON backup copied to clipboard.');
+    }
+
+    function logoutAdmin() {
+      adminLoggedIn = false;
+      openAdminPortal();
+      showBanner('Admin logged out.', 'info');
+    }
+
+    async function boot() {
+      try {
+        await initializeFirebase();
+      } catch (error) {
+        stopCloudSubscriptions();
+        const syncStatus = document.getElementById('syncStatus');
+        if (syncStatus) syncStatus.classList.add('hidden');
+        refreshAllSelectors();
+        goHome();
+        console.error('Firestore connection error:', error);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

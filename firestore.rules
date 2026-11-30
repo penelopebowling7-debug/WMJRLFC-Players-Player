@@ -1,0 +1,26 @@
+rules_version = '2';
+// Suggested Firestore rules for the 2027 Player's Player app.
+// Paste into Firebase console > Firestore Database > Rules, keeping any
+// existing 2026 rules (teams, activity, vote_tokens) alongside them.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 2026 season (unchanged)
+    match /teams/{doc=**} { allow read, write: if true; }
+    match /activity/{doc=**} { allow read, write: if true; }
+    match /vote_tokens/{doc=**} { allow read, write: if true; }
+
+    // 2027 season
+    match /pp2027_teams/{id} { allow read, write: if true; }
+    match /pp2027_tallies/{id} { allow read, write: if true; }
+    match /pp2027_activity/{id} { allow read, create: if true; }
+    match /pp2027_config/{id} { allow read, write: if true; }
+
+    // Ballots: each one can be written once and never edited.
+    // Deletes are allowed so the admin can clear a round.
+    match /pp2027_ballots/{id} {
+      allow read, create, delete: if true;
+      allow update: if false;
+    }
+  }
+}
