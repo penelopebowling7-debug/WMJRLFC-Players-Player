@@ -10,7 +10,7 @@ The 2026 app and its data are kept untouched at **/2026/**.
 * **Secret votes, revealed only in the CSV.** Each vote is sealed (encrypted) on the phone with the club's export key. Coaches and the app only ever see totals and who has voted. Who voted for who appears in one place: the admin's "Download all votes" CSV, unlocked with the export password.
 * **Pass-the-phone voting.** After a vote locks in, one tap hands the phone to the next player. Players who have voted are greyed out.
 * **Bigger, friendlier screens.** Big name tiles with coloured initials, a sticky vote button, confirm sheets, confetti and a progress bar.
-* **One round open at a time.** The coach opens voting after the game, so kids never pick a round.
+* **Catch-up voting.** Players tap their name and see every open round they still need to vote for. Coaches can leave rounds open so anyone who missed a week can catch up.
 * **QR code and share link** per team, straight from the coach page.
 * **Results unlock when voting closes**, with round winner, ties handled, a season leaderboard and round wins.
 * **Bulk add players** by pasting a list, any time in the season.

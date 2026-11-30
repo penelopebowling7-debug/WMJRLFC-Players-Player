@@ -277,6 +277,8 @@
 
     #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
 
+    .hero-logo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; background: #fff; border: 4px solid var(--ink); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+    .badge-logo { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid var(--ink); flex: none; }
     .big-emoji { font-size: 64px; line-height: 1; margin: 8px 0; }
     .hero-title { font-size: 34px; line-height: 1.05; font-weight: 900; margin: 4px 0 10px; }
     .loading { text-align: center; padding: 60px 0; color: var(--muted); font-weight: 700; }
@@ -644,7 +646,9 @@
 
   const getTeam = (id) => S.teams.find(t => t.id === id);
   const activePlayers = (team) => (team.players || []).filter(p => p.active !== false).sort(byName);
-  const openRound = (team) => (team.rounds || []).find(r => r.status === 'open');
+  const openRounds = (team) => (team.rounds || []).filter(r => r.status === 'open');
+  const openRound = (team) => openRounds(team)[0];
+  const pendingRounds = (team, playerId) => openRounds(team).filter(r => !(tallyFor(team.id, r.id).voters || []).includes(playerId));
   const tallyFor = (teamId, roundId) => S.tallies[tallyKey(teamId, roundId)] || { counts: {}, voters: [], total: 0 };
   const playerName = (team, id) => ((team.players || []).find(p => p.id === id) || {}).name || 'Unknown player';
   const roundLabel = (r) => r ? r.name + (r.opponent ? ` vs ${r.opponent}` : '') : '';
@@ -723,7 +727,7 @@
     const openTeams = S.teams.filter(t => openRound(t)).sort(byName);
     return el('div', { class: 'wrap stack' },
       el('div', { class: 'card tiger stack' },
-        el('div', { class: 'big-emoji' }, '\u{1F42F}'),
+        el('img', { class: 'hero-logo', src: 'WMJRLFC-logo.jpg', alt: 'Wallsend Maryland Tigers logo' }),
         el('div', { class: 'hero-title' }, "Who was your Player's Player?"),
         el('p', { style: 'font-weight:600' }, 'Vote for the teammate who showed the most heart, effort and team spirit today.'),
         el('button', { class: 'btn dark big block', onclick: () => go(openTeams.length === 1 ? `#/vote/${openTeams[0].id}` : '#/vote') }, "Let's vote")
@@ -743,14 +747,16 @@
   }
 
   function teamTile(t) {
-    const r = openRound(t);
+    const rs = openRounds(t);
+    const r = rs[0];
     const total = activePlayers(t).length;
     const voted = r ? tallyFor(t.id, r.id).voters.length : 0;
+    const sub = !rs.length ? 'Voting closed' : rs.length === 1 ? `${roundLabel(r)} \u00B7 ${voted}/${total} voted` : `${rs.map(x => x.name).join(', ')} open`;
     return el('button', { class: 'team-tile', onclick: () => go(`#/vote/${t.id}`) },
-      el('span', { class: 'badge-round' }, r ? (r.name.match(/\d+/) || ['\u{1F3C9}'])[0] : '\u{1F3C9}'),
+      el('img', { class: 'badge-logo', src: 'WMJRLFC-logo.jpg', alt: '' }),
       el('span', { class: 'grow', style: 'flex:1;min-width:0' },
         el('div', { class: 't-name' }, t.name),
-        el('div', { class: 'small muted' }, r ? `${roundLabel(r)} · ${voted}/${total} voted` : 'Voting closed')
+        el('div', { class: 'small muted' }, sub)
       ),
       el('span', { class: 'pill ' + (r ? 'open' : 'closed') }, r ? 'Open' : 'Closed')
     );
@@ -768,19 +774,21 @@
   }
 
   /* ---------- Voting flow ---------- */
+  function resetFlow(teamId) { Object.assign(ui.flow, { teamId, step: 'who', voterId: '', roundId: '', voteeId: '' }); }
+
   function viewVote(teamId) {
     const team = getTeam(teamId);
     if (!team) return el('div', { class: 'wrap stack' }, el('div', { class: 'notice berry' }, "We couldn't find that team. Ask your coach for a fresh link."), el('button', { class: 'btn block', onclick: () => go('#/vote') }, 'Pick a team'));
-    const round = openRound(team);
     const f = ui.flow;
-    if (f.teamId !== team.id || f.roundId !== (round && round.id)) Object.assign(f, { teamId: team.id, roundId: round ? round.id : '', step: 'who', voterId: '', voteeId: '' });
+    if (f.teamId !== team.id) resetFlow(team.id);
+    const rounds = openRounds(team);
 
     const header = el('div', { class: 'row between' },
-      el('div', {}, el('div', { class: 'small muted', style: 'font-weight:800' }, team.name), round ? el('div', { style: 'font-weight:900;font-size:18px' }, roundLabel(round)) : null),
-      round ? el('span', { class: 'pill open' }, 'Voting open') : el('span', { class: 'pill closed' }, 'Closed')
+      el('div', {}, el('div', { class: 'small muted', style: 'font-weight:800' }, 'Voting for'), el('div', { style: 'font-weight:900;font-size:19px' }, team.name)),
+      rounds.length ? el('span', { class: 'pill open' }, rounds.length === 1 ? rounds[0].name : `${rounds.length} rounds open`) : el('span', { class: 'pill closed' }, 'Closed')
     );
 
-    if (!round) {
+    if (!rounds.length) {
       return el('div', { class: 'wrap stack' }, header,
         el('div', { class: 'card center stack' },
           el('div', { class: 'big-emoji' }, '⏳'),
@@ -795,62 +803,117 @@
     }
 
     const players = activePlayers(team);
-    const tally = tallyFor(team.id, round.id);
-    const votedSet = new Set(tally.voters || []);
-    const pct = players.length ? Math.round(votedSet.size / players.length * 100) : 0;
-    const steps = el('div', { class: 'steps' }, ['who', 'pick', 'done'].map((s, i) => el('span', { class: ['who', 'pick', 'done'].indexOf(f.step) >= i ? 'on' : '' })));
+    const stepIndex = { who: 0, rounds: 1, pick: 1, done: 2 }[f.step] || 0;
+    const steps = el('div', { class: 'steps' }, [0, 1, 2].map(i => el('span', { class: stepIndex >= i ? 'on' : '' })));
+    const voter = players.find(p => p.id === f.voterId);
+    if (f.step !== 'who' && !voter) { resetFlow(team.id); return viewVote(teamId); }
+    const backToNames = () => { resetFlow(team.id); render(); window.scrollTo(0, 0); };
 
+    /* Step 1: who are you */
+    if (f.step === 'who') {
+      const allDone = players.filter(p => !pendingRounds(team, p.id).length).length;
+      return el('div', { class: 'wrap stack' }, header, steps,
+        el('h1', {}, 'Who are you?'),
+        el('p', { class: 'muted', style: 'margin-top:-6px' }, rounds.length > 1 ? "Tap your name to see the rounds you still need to vote for." : 'Tap your own name to start.'),
+        el('div', { class: 'tiles' }, players.map(p => {
+          const todo = pendingRounds(team, p.id).length;
+          const done = todo === 0;
+          return el('button', {
+            class: 'tile' + (done ? ' done' : ''), type: 'button', disabled: done,
+            'aria-label': done ? `${p.name} is all voted` : `${p.name}, ${todo} round${todo > 1 ? 's' : ''} to vote`,
+            onclick: () => { buzz(); confirmVoter(team, p); }
+          }, avatar(p.name, p.id), el('span', { class: 'name' }, p.name),
+            done ? el('span', { class: 'tag' }, '✓ All voted')
+              : rounds.length > 1 ? el('span', { class: 'tag' }, `${todo} to vote`) : null);
+        })),
+        players.length ? null : el('div', { class: 'notice' }, "This team doesn't have any players yet."),
+        players.length ? el('div', { class: 'card', style: 'padding:14px' },
+          rounds.length === 1
+            ? [el('div', { class: 'progress' }, el('div', { style: `width:${Math.round(allDone / players.length * 100)}%` })),
+               el('div', { class: 'small', style: 'font-weight:800;margin-top:8px' }, `${allDone} of ${players.length} players have voted for ${roundLabel(rounds[0])}`)]
+            : el('div', { class: 'stack' }, rounds.map(r => {
+                const n = (tallyFor(team.id, r.id).voters || []).length;
+                return el('div', {},
+                  el('div', { class: 'row between small', style: 'font-weight:800;margin-bottom:6px' }, el('span', {}, roundLabel(r)), el('span', {}, `${n}/${players.length}`)),
+                  el('div', { class: 'progress' }, el('div', { style: `width:${Math.round(n / players.length * 100)}%` })));
+              }))
+        ) : null
+      );
+    }
+
+    /* Step 1b: which round */
+    if (f.step === 'rounds') {
+      const todo = pendingRounds(team, voter.id);
+      if (!todo.length) { f.step = 'done'; return viewVote(teamId); }
+      const votedIds = new Set(rounds.filter(r => !todo.includes(r)).map(r => r.id));
+      return el('div', { class: 'wrap stack' }, header, steps,
+        el('div', { class: 'row', style: 'gap:12px;flex-wrap:nowrap' }, avatar(voter.name, voter.id),
+          el('div', {}, el('h1', { style: 'margin:0' }, `Hi ${firstName(voter.name)}!`),
+            el('div', { class: 'muted', style: 'font-weight:700' }, `You have ${todo.length} round${todo.length > 1 ? 's' : ''} to vote for`))),
+        el('div', { class: 'list' },
+          rounds.map(r => {
+            const done = votedIds.has(r.id);
+            return el('button', {
+              class: 'team-tile' + (done ? '' : ''), disabled: done,
+              style: done ? 'opacity:.55;box-shadow:none;background:#f4efe9;cursor:default' : '',
+              onclick: () => { buzz(); Object.assign(f, { step: 'pick', roundId: r.id, voteeId: '' }); render(); window.scrollTo(0, 0); }
+            },
+              el('span', { class: 'badge-round' }, (r.name.match(/\d+/) || ['\u{1F3C9}'])[0]),
+              el('span', { style: 'flex:1;min-width:0' },
+                el('div', { class: 't-name' }, r.name),
+                el('div', { class: 'small muted' }, [r.opponent ? `vs ${r.opponent}` : '', r.date ? fmtDate(r.date) : ''].filter(Boolean).join(' · ') || 'Tap to vote')),
+              done ? el('span', { class: 'pill open', style: 'padding-left:8px' }, '✓ Voted') : el('span', { class: 'pill' }, 'Vote →')
+            );
+          })),
+        el('button', { class: 'link', onclick: backToNames }, "Oops, that's not me")
+      );
+    }
+
+    /* Step 3: done */
     if (f.step === 'done') {
-      const allDone = players.length && votedSet.size >= players.length;
+      const left = pendingRounds(team, voter.id);
+      const justVoted = rounds.find(r => r.id === f.roundId);
       return el('div', { class: 'wrap stack' }, header, steps,
         el('div', { class: 'card center stack' },
           el('div', { class: 'big-emoji' }, '\u{1F389}'),
-          el('h1', {}, `Vote locked in!`),
-          el('p', { class: 'muted' }, `Thanks ${firstName(playerName(team, f.voterId))}. Your vote is secret, so only the club sees it.`),
-          el('div', { class: 'progress' }, el('div', { style: `width:${pct}%` })),
-          el('p', { class: 'small', style: 'font-weight:800' }, `${votedSet.size} of ${players.length} players have voted`)
+          el('h1', {}, 'Vote locked in!'),
+          el('p', { class: 'muted' }, `Thanks ${firstName(voter.name)}${justVoted ? ` for voting in ${justVoted.name}` : ''}. Your vote is secret, so only the club sees it.`),
+          left.length
+            ? el('div', { class: 'notice' }, `You still have ${left.length} round${left.length > 1 ? 's' : ''} to vote for: ${left.map(r => r.name).join(', ')}.`)
+            : el('div', { class: 'notice mint' }, "✅ You're all caught up. Nice work!")
         ),
         el('div', { class: 'actionbar' }, el('div', { class: 'wrap', style: 'flex-direction:column' },
-          allDone
-            ? el('button', { class: 'btn big block dark', onclick: () => go('#/') }, 'Everyone has voted. Done!')
-            : el('button', { class: 'btn big block', onclick: () => { Object.assign(f, { step: 'who', voterId: '', voteeId: '' }); render(); window.scrollTo(0, 0); } }, '\u{1F91D} Pass to the next player')
+          left.length
+            ? el('button', { class: 'btn big block', onclick: () => {
+                Object.assign(f, left.length === 1 ? { step: 'pick', roundId: left[0].id, voteeId: '' } : { step: 'rounds', roundId: '', voteeId: '' });
+                render(); window.scrollTo(0, 0);
+              } }, left.length === 1 ? `Vote for ${left[0].name}` : 'Vote for my next round')
+            : null,
+          el('button', { class: 'btn big block ' + (left.length ? 'ghost' : ''), onclick: backToNames }, '\u{1F91D} Pass to the next player')
         ))
       );
     }
 
-    if (f.step === 'who') {
-      return el('div', { class: 'wrap stack' }, header, steps,
-        el('h1', {}, 'Who are you?'),
-        el('p', { class: 'muted', style: 'margin-top:-6px' }, 'Tap your own name to start.'),
-        el('div', { class: 'tiles' }, players.map(p => {
-          const done = votedSet.has(p.id);
-          return el('button', {
-            class: 'tile' + (done ? ' done' : ''), type: 'button', disabled: done,
-            'aria-label': done ? `${p.name} has voted` : p.name,
-            onclick: () => { buzz(); confirmVoter(team, round, p); }
-          }, avatar(p.name, p.id), el('span', { class: 'name' }, p.name), done ? el('span', { class: 'tag' }, '✓ Voted') : null);
-        })),
-        players.length ? null : el('div', { class: 'notice' }, "This team doesn't have any players yet."),
-        el('div', { class: 'card', style: 'padding:14px' },
-          el('div', { class: 'progress' }, el('div', { style: `width:${pct}%` })),
-          el('div', { class: 'small', style: 'font-weight:800;margin-top:8px' }, `${votedSet.size} of ${players.length} players have voted`)
-        )
-      );
+    /* Step 2: pick a teammate */
+    const round = rounds.find(r => r.id === f.roundId);
+    const todo = pendingRounds(team, voter.id);
+    if (!round || !todo.includes(round)) {
+      Object.assign(f, todo.length === 1 ? { step: 'pick', roundId: todo[0].id } : { step: todo.length ? 'rounds' : 'done' });
+      return viewVote(teamId);
     }
-
-    // pick
-    const voter = players.find(p => p.id === f.voterId);
-    if (!voter || votedSet.has(voter.id)) { f.step = 'who'; return viewVote(teamId); }
     const choices = players.filter(p => p.id !== voter.id);
     const chosen = choices.find(p => p.id === f.voteeId);
     return el('div', { class: 'wrap stack' }, header, steps,
+      el('span', { class: 'pill dark', style: 'align-self:flex-start' }, roundLabel(round) + (round.date ? ` · ${fmtDate(round.date)}` : '')),
       el('h1', {}, `${firstName(voter.name)}, who's your Player's Player?`),
       el('p', { class: 'muted', style: 'margin-top:-6px' }, 'Think effort, teamwork and good sportsmanship. Pick one teammate.'),
       el('div', { class: 'tiles' }, choices.map(p => el('button', {
         class: 'tile' + (p.id === f.voteeId ? ' selected' : ''), type: 'button', 'aria-pressed': p.id === f.voteeId ? 'true' : 'false',
         onclick: () => { buzz(); f.voteeId = p.id; render(); }
       }, avatar(p.name, p.id), el('span', { class: 'name' }, p.name)))),
-      el('button', { class: 'link', onclick: () => { Object.assign(f, { step: 'who', voterId: '', voteeId: '' }); render(); } }, "Oops, that's not me"),
+      el('div', { class: 'row', style: 'justify-content:center' },
+        todo.length > 1 ? el('button', { class: 'link', onclick: () => { Object.assign(f, { step: 'rounds', roundId: '', voteeId: '' }); render(); } }, 'Pick a different round') : null,
+        el('button', { class: 'link', onclick: backToNames }, "Oops, that's not me")),
       el('div', { class: 'actionbar' }, el('div', { class: 'wrap' },
         el('button', { class: 'btn big block', disabled: !chosen, onclick: () => confirmVote(team, round, voter, chosen) },
           chosen ? `Vote for ${firstName(chosen.name)}` : 'Tap a teammate')
@@ -858,12 +921,21 @@
     );
   }
 
-  function confirmVoter(team, round, p) {
+  function confirmVoter(team, p) {
+    const todo = pendingRounds(team, p.id);
     openSheet({
       title: `Hi ${firstName(p.name)}! \u{1F44B}`,
-      body: el('div', { class: 'row', style: 'gap:14px' }, avatar(p.name, p.id), el('p', { style: 'margin:0;font-weight:700' }, `Are you ${p.name}? Only vote for yourself, never for someone else.`)),
+      body: el('div', { class: 'stack' },
+        el('div', { class: 'row', style: 'gap:14px;flex-wrap:nowrap' }, avatar(p.name, p.id), el('p', { style: 'margin:0;font-weight:700' }, `Are you ${p.name}? Only vote as yourself, never for someone else.`)),
+        todo.length > 1 ? el('div', { class: 'notice', style: 'padding:10px 14px' }, `Rounds to vote for: ${todo.map(r => r.name).join(', ')}`) : null
+      ),
       actions: [
-        { label: "Yes, that's me", onClick: () => { Object.assign(ui.flow, { step: 'pick', voterId: p.id, voteeId: '' }); render(); window.scrollTo(0, 0); } },
+        { label: "Yes, that's me", onClick: () => {
+          Object.assign(ui.flow, todo.length === 1
+            ? { step: 'pick', voterId: p.id, roundId: todo[0].id, voteeId: '' }
+            : { step: 'rounds', voterId: p.id, roundId: '', voteeId: '' });
+          render(); window.scrollTo(0, 0);
+        } },
         { label: 'No, go back', kind: 'ghost' }
       ]
     });
@@ -873,7 +945,7 @@
     openSheet({
       title: 'Lock it in?',
       body: el('div', { class: 'stack' },
-        el('div', { class: 'row', style: 'gap:14px' }, avatar(chosen.name, chosen.id), el('div', {}, el('div', { style: 'font-weight:900;font-size:20px' }, chosen.name), el('div', { class: 'small muted' }, roundLabel(round)))),
+        el('div', { class: 'row', style: 'gap:14px' }, avatar(chosen.name, chosen.id), el('div', {}, el('div', { style: 'font-weight:900;font-size:20px' }, chosen.name), el('div', { class: 'small muted' }, `Player's Player for ${roundLabel(round)}`))),
         el('p', { class: 'muted small', style: 'margin:0' }, "Once it's in, it can't be changed.")
       ),
       actions: [
@@ -888,18 +960,18 @@
       const cipher = await sealBallot({ v: chosen.id, vn: chosen.name.slice(0, 60), w: voter.name.slice(0, 60) });
       await store.castVote({ teamId: team.id, roundId: round.id, voterId: voter.id, voteeId: chosen.id, cipher });
       log('vote', `${voter.name} voted (${team.name}, ${round.name})`, team.id);
-      ui.flow.step = 'done';
+      Object.assign(ui.flow, { step: 'done', roundId: round.id, voteeId: '' });
       buzz([30, 40, 60]);
       confetti();
       render();
       window.scrollTo(0, 0);
     } catch (e) {
-      const m = e.message === 'ALREADY_VOTED' ? `${firstName(voter.name)} has already voted this round.`
-        : e.message === 'ROUND_CLOSED' ? 'Voting has just closed for this round.'
+      const m = e.message === 'ALREADY_VOTED' ? `${firstName(voter.name)} has already voted in ${round.name}.`
+        : e.message === 'ROUND_CLOSED' ? `Voting has just closed for ${round.name}.`
         : `Vote didn't send: ${e.message}. Check your signal and try again.`;
       toast(m, 'bad');
       if (e.message !== 'ALREADY_VOTED' && e.message !== 'ROUND_CLOSED') return true; // keep sheet open to retry
-      Object.assign(ui.flow, { step: 'who', voterId: '', voteeId: '' });
+      Object.assign(ui.flow, { step: 'rounds', roundId: '', voteeId: '' });
       render();
     }
   }
@@ -916,56 +988,60 @@
   }
 
   function panelVoting(team, who) {
-    const r = openRound(team);
+    const open = openRounds(team);
     const players = activePlayers(team);
-    const nextUp = (team.rounds || []).find(x => x.status === 'upcoming') || (team.rounds || [])[0];
-    const roundOpts = (team.rounds || []).map(x => ({ value: x.id, label: `${roundLabel(x)}${x.status === 'closed' ? ' (closed)' : ''}` }));
+    const notOpen = (team.rounds || []).filter(x => x.status !== 'open');
+    const nextUp = notOpen.find(x => x.status === 'upcoming') || notOpen[0];
     const selId = `openRound_${team.id}`;
-
-    if (!r) {
-      return el('div', { class: 'stack' },
-        el('div', { class: 'card stack' },
-          el('div', { class: 'row between' }, el('h2', { style: 'margin:0' }, 'Voting is closed'), el('span', { class: 'pill closed' }, 'Closed')),
-          voteReady() ? null : el('div', { class: 'notice berry' }, 'The club admin needs to finish setup before voting can open.'),
-          (team.rounds || []).length ? selectField(selId, 'Open voting for', roundOpts, nextUp && nextUp.id) : el('div', { class: 'notice' }, 'Add a round first.'),
-          el('button', { class: 'btn big block mint', disabled: !(team.rounds || []).length || !voteReady() || !players.length, onclick: () => openVoting(team, val(selId) || (nextUp && nextUp.id), who) }, '\u{1F7E2} Open voting'),
-          players.length ? null : el('div', { class: 'hint' }, 'Add your players first.')
-        )
-      );
-    }
-
-    const tally = tallyFor(team.id, r.id);
-    const voted = new Set(tally.voters || []);
-    const pct = players.length ? Math.round(voted.size / players.length * 100) : 0;
     const link = shareLink(team);
-    return el('div', { class: 'stack' },
-      el('div', { class: 'card stack' },
+
+    const openCard = el('div', { class: 'card stack' },
+      el('div', { class: 'row between' }, el('h2', { style: 'margin:0' }, open.length ? 'Open another round' : 'Voting is closed'), open.length ? null : el('span', { class: 'pill closed' }, 'Closed')),
+      open.length ? el('p', { class: 'small muted', style: 'margin:0' }, 'Leave a round open so players who missed it can catch up. They see every round they still owe a vote for.') : null,
+      voteReady() ? null : el('div', { class: 'notice berry' }, 'The club admin needs to finish setup before voting can open.'),
+      notOpen.length
+        ? selectField(selId, 'Round', notOpen.map(x => ({ value: x.id, label: `${roundLabel(x)}${x.status === 'closed' ? ' (closed)' : ''}` })), nextUp && nextUp.id)
+        : el('div', { class: 'notice' }, (team.rounds || []).length ? 'Every round is already open.' : 'Add a round first.'),
+      el('button', { class: 'btn big block mint', disabled: !notOpen.length || !voteReady() || !players.length, onclick: () => openVoting(team, val(selId) || (nextUp && nextUp.id), who) }, '\u{1F7E2} Open voting'),
+      players.length ? null : el('div', { class: 'hint' }, 'Add your players first.')
+    );
+
+    const roundCards = open.map(r => {
+      const voted = new Set(tallyFor(team.id, r.id).voters || []);
+      const pct = players.length ? Math.round(voted.size / players.length * 100) : 0;
+      const waiting = players.filter(p => !voted.has(p.id));
+      return el('div', { class: 'card stack' },
         el('div', { class: 'row between' }, el('div', {}, el('div', { class: 'small muted', style: 'font-weight:800' }, 'Now voting'), el('h2', { style: 'margin:0' }, roundLabel(r))), el('span', { class: 'pill open' }, 'Open')),
         el('div', { class: 'row', style: 'justify-content:space-around' },
           el('div', { class: 'stat' }, el('b', {}, voted.size), el('span', {}, 'voted')),
-          el('div', { class: 'stat' }, el('b', {}, Math.max(players.length - voted.size, 0)), el('span', {}, 'to go')),
+          el('div', { class: 'stat' }, el('b', {}, waiting.length), el('span', {}, 'to go')),
           el('div', { class: 'stat' }, el('b', {}, pct + '%'), el('span', {}, 'done'))
         ),
         el('div', { class: 'progress' }, el('div', { style: `width:${pct}%` })),
-        el('button', { class: 'btn big block dark', onclick: () => closeVoting(team, r, who) }, '\u{1F512} Close voting and see results')
-      ),
-      el('div', { class: 'card stack' },
-        el('h3', {}, 'Who has voted'),
-        el('p', { class: 'small muted', style: 'margin-top:-4px' }, 'You can see who has voted, never who they picked.'),
-        el('div', { class: 'list' }, players.map(p => el('div', { class: 'li' + (voted.has(p.id) ? '' : ' off') },
-          avatar(p.name, p.id, 'sm'), el('div', { class: 'grow title' }, p.name),
-          voted.has(p.id) ? el('span', { class: 'pill open', style: 'padding-left:8px' }, 'Voted') : el('span', { class: 'pill closed' }, 'Waiting')
-        )))
-      ),
-      el('div', { class: 'card stack center' },
+        el('details', { open: open.length === 1 ? true : null },
+          el('summary', { style: 'font-weight:800;cursor:pointer;padding:6px 0' }, waiting.length ? `Still to vote (${waiting.length})` : 'Everyone has voted \u{1F389}'),
+          el('p', { class: 'small muted', style: 'margin:6px 0 10px' }, 'You can see who has voted, never who they picked.'),
+          el('div', { class: 'list' }, players.map(p => el('div', { class: 'li' + (voted.has(p.id) ? '' : ' off') },
+            avatar(p.name, p.id, 'sm'), el('div', { class: 'grow title' }, p.name),
+            voted.has(p.id) ? el('span', { class: 'pill open', style: 'padding-left:8px' }, 'Voted') : el('span', { class: 'pill closed' }, 'Waiting')
+          )))
+        ),
+        el('button', { class: 'btn block dark', onclick: () => closeVoting(team, r, who) }, `\u{1F512} Close ${r.name} and see results`)
+      );
+    });
+
+    return el('div', { class: 'stack' },
+      roundCards,
+      open.length ? el('div', { class: 'card stack center' },
         el('h3', {}, 'Share the voting link'),
         qrNode(link),
-        el('p', { class: 'small muted' }, 'Players scan this, or pass one phone around the sheds.'),
+        el('p', { class: 'small muted' }, "Same link all season. Parents can save it to their phone's home screen."),
         el('div', { class: 'row', style: 'justify-content:center' },
           el('button', { class: 'btn sm', onclick: () => shareOrCopy(link, team) }, '\u{1F4E4} Share link'),
           el('button', { class: 'btn sm ghost', onclick: () => go(`#/vote/${team.id}`) }, 'Open voting screen')
         )
-      )
+      ) : null,
+      openCard
     );
   }
 
@@ -985,7 +1061,6 @@
       const ok = await confirmSheet('Reopen this round?', `${target.name} already closed. Reopening lets players who missed out vote now. Earlier votes stay.`, 'Reopen voting');
       if (!ok) return;
     }
-    t.rounds.forEach(x => { if (x.status === 'open') x.status = 'closed'; });
     target.status = 'open';
     target.openedAt = Date.now();
     await saveTeam(t, `${target.name} is open for voting`);
@@ -1044,7 +1119,7 @@
     const { totals, wins } = seasonTotals(team);
     const winners = r ? roundWinners(team, r.id) : [];
     return el('div', { class: 'stack' },
-      open ? el('div', { class: 'notice' }, `${open.name} is still open. Its results appear once voting closes.`) : null,
+      open ? el('div', { class: 'notice' }, `${openRounds(team).map(x => x.name).join(', ')} still open. Results appear once voting closes.`) : null,
       el('div', { class: 'card stack' },
         el('h2', {}, 'Round results'),
         closed.length ? selectField(`resRound_${team.id}`, 'Round', closed.map(x => ({ value: x.id, label: roundLabel(x) })), rid, v => { ui.resultsRound[team.id] = v; render(); }) : el('div', { class: 'notice' }, 'No rounds have closed yet.'),
@@ -1311,9 +1386,9 @@
         teams.length ? el('div', { class: 'list' }, teams.map(t => {
           const r = openRound(t);
           return el('button', { class: 'li', style: 'text-align:left;cursor:pointer;width:100%;appearance:none', onclick: () => { ui.adminTeamId = t.id; ui.adminTeamTab = 'details'; render(); window.scrollTo(0, 0); } },
-            el('span', { class: 'badge-round', style: 'width:44px;height:44px;font-size:16px;border-radius:12px' }, '\u{1F42F}'),
+            el('img', { class: 'badge-logo', style: 'width:44px;height:44px', src: 'WMJRLFC-logo.jpg', alt: '' }),
             el('div', { class: 'grow' }, el('div', { class: 'title' }, t.name), el('div', { class: 'sub' }, `Coach ${t.coachName || 'TBC'} · ${activePlayers(t).length} players`)),
-            el('span', { class: 'pill ' + (r ? 'open' : 'closed') }, r ? r.name : 'Closed')
+            el('span', { class: 'pill ' + (r ? 'open' : 'closed') }, r ? (openRounds(t).length > 1 ? `${openRounds(t).length} open` : r.name) : 'Closed')
           );
         })) : el('div', { class: 'notice' }, "No teams yet. Tap New team to add one. You can add players later when you know them.")
       ),
@@ -1533,7 +1608,7 @@
     return el('div', { class: 'card stack' },
       el('h2', {}, 'Activity'),
       S.activity.length ? el('div', { class: 'list' }, S.activity.map(a => el('div', { class: 'li' },
-        el('span', { style: 'font-size:22px' }, { vote: '\u{1F5F3}️', round: '\u{1F3C9}', players: '\u{1F465}', team: '\u{1F42F}', reset: '♻️', export: '⬇️', admin: '\u{1F512}' }[a.type] || '•'),
+        el('span', { style: 'font-size:22px' }, { vote: '\u{1F5F3}️', round: '\u{1F3C9}', players: '\u{1F465}', team: '\u{1F3C9}', reset: '♻️', export: '⬇️', admin: '\u{1F512}' }[a.type] || '•'),
         el('div', { class: 'grow' }, el('div', { class: 'title', style: 'font-weight:700' }, a.msg), el('div', { class: 'sub' }, fmtStamp(a.at)))
       ))) : el('div', { class: 'notice' }, 'Nothing has happened yet.')
     );
